@@ -1,0 +1,91 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Report Tracker Setup</title>
+<meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" type="image/svg+xml" href="/logo.svg">
+<script>try{document.documentElement.dataset.theme=matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'}catch(e){}</script>
+<style>
+:root{--bg:#f3f5f9;--card:#fff;--ink:#16202e;--mute:#667487;--line:#e2e7ef;--acc:#4f46e5;--accInk:#fff;--bad:#c93b3b;--ok:#059669}
+:root[data-theme=dark]{--bg:#0e131b;--card:#171e29;--ink:#e8edf4;--mute:#8996a8;--line:#273141;--acc:#818cf8;--accInk:#0e131b;--bad:#f07070;--ok:#34d399}
+*{box-sizing:border-box}body{margin:0;font:15px/1.5 "Segoe UI",system-ui,sans-serif;background:var(--bg);color:var(--ink);min-height:100vh;display:grid;place-items:center;padding:16px}
+.box{width:100%;max-width:600px;background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:0 8px 30px rgba(20,30,50,.12);overflow:hidden;animation:up .5s both}
+.top{padding:26px 28px 6px;display:flex;gap:16px;align-items:center}
+.top img{width:64px;height:64px;border-radius:16px;animation:pop .7s cubic-bezier(.2,1.4,.4,1) both}
+.top h1{margin:0;font-size:22px}.top small{color:var(--mute)}
+.steps{display:flex;gap:6px;padding:12px 28px 0}.steps i{flex:1;height:4px;border-radius:4px;background:var(--line);transition:background .4s}.steps i.on{background:var(--acc)}
+.page{display:none;padding:18px 28px 8px;min-height:200px}.page.on{display:block;animation:slide .35s both}
+p{margin:0 0 12px}.mute{color:var(--mute);font-size:13px}
+label.f{display:block;font-size:12px;font-weight:600;color:var(--mute);margin:10px 0 4px}
+input[type=text]{width:100%;font:inherit;padding:10px;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--ink)}
+input[type=text]:focus{outline:0;border-color:var(--acc);box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 25%,transparent)}
+.chk{display:flex;gap:10px;align-items:center;margin:10px 0;cursor:pointer}.chk input{width:18px;height:18px;accent-color:var(--acc)}
+.foot{display:flex;justify-content:space-between;align-items:center;padding:14px 28px 22px;gap:10px}
+.foot .by{color:var(--mute);font-size:12px}
+button{font:inherit;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:9px;padding:10px 22px;cursor:pointer;transition:transform .15s,filter .2s}
+button:active{transform:scale(.95)}button.p{background:var(--acc);color:var(--accInk);border-color:var(--acc);font-weight:600}button.p:hover{filter:brightness(1.1)}
+button[disabled]{opacity:.5;pointer-events:none}.btns{display:flex;gap:8px}
+.prog{height:10px;border-radius:10px;background:var(--line);overflow:hidden;margin:26px 0 10px}
+.prog div{height:100%;width:0;background:linear-gradient(90deg,#3b82f6,#10b981,#f97316);border-radius:10px;transition:width .3s}
+.err{color:var(--bad);font-size:13px;margin-top:8px;min-height:18px}
+.done{font-size:46px;color:var(--ok);animation:pop .6s cubic-bezier(.2,1.6,.4,1) both;line-height:1;margin:4px 0 10px}
+@keyframes up{from{opacity:0;transform:translateY(16px)}}@keyframes slide{from{opacity:0;transform:translateX(18px)}}@keyframes pop{from{opacity:0;transform:scale(.4) rotate(-12deg)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body><div class="box">
+<div class="top"><img src="/logo.svg" alt=""><div><h1 id="t">Report Tracker Setup</h1><small id="sub"></small></div></div>
+<div class="steps" id="steps"><i></i><i></i><i></i><i></i></div>
+
+<div class="page on" id="p0">
+ <p id="welcome"></p>
+ <p class="mute">Track how many users are done each day for A, B and C Range, view history and totals, and export to Excel.</p>
+ <p class="mute" id="existing" style="display:none">An existing installation was found. It will be updated; your data is kept.</p>
+</div>
+<div class="page" id="p1">
+ <label class="f">Install location</label><input type="text" id="dir" spellcheck="false">
+ <p class="mute" style="margin-top:6px">No administrator rights needed.</p>
+ <label class="chk"><input type="checkbox" id="sm" checked> Create a Start Menu shortcut</label>
+ <label class="chk"><input type="checkbox" id="dk" checked> Create a Desktop shortcut</label>
+ <div class="err" id="err"></div>
+</div>
+<div class="page" id="p2"><p id="working">Installing...</p><div class="prog"><div id="bar"></div></div><p class="mute" id="what"></p></div>
+<div class="page" id="p3"><div class="done">&#10003;</div><p id="fin"></p><label class="chk" id="lrow"><input type="checkbox" id="launch" checked> Launch Report Tracker now</label></div>
+
+<div class="page" id="u0"><p>Remove <b>Report Tracker</b> from this computer?</p><label class="chk"><input type="checkbox" id="rd"> Also delete my saved data (entries and history)</label><p class="mute">Exported Excel files in your Documents folder are never deleted.</p><div class="err" id="uerr"></div></div>
+
+<div class="foot"><span class="by" id="by"></span><div class="btns"><button id="back" style="display:none">Back</button><button class="p" id="next">Next</button></div></div>
+</div>
+<script>
+const $=id=>document.getElementById(id);let I,step=0,dir='';
+const api=async(p,b)=>(await fetch(p,b?{method:'POST',body:JSON.stringify(b)}:undefined)).json();
+function show(id,s){document.querySelectorAll('.page').forEach(p=>p.classList.toggle('on',p.id===id));document.querySelectorAll('#steps i').forEach((e,i)=>e.classList.toggle('on',i<=s))}
+function go(s){step=s;show('p'+s,s);$('back').style.display=s===1?'':'none';
+ $('next').textContent=['Next','Install','Installing...','Finish'][s];$('next').disabled=s===2}
+(async()=>{I=await api('/api/info');setInterval(()=>api('/api/info'),4000);
+ $('by').textContent=I.version+' \u00b7 '+I.company+' \u00b7 by '+I.author;
+ if(I.uninstall){$('t').textContent='Uninstall Report Tracker';$('sub').textContent=I.version;$('steps').style.display='none';show('u0',0);$('next').textContent='Uninstall';return}
+ $('sub').textContent='Version '+I.version+' \u00b7 '+I.company;
+ $('welcome').textContent=I.update?('Report Tracker will be updated to '+I.version+'. Your entries and history are kept.'):('Welcome! This will install '+I.app+' '+I.version+' on your computer.');
+ if(I.update){$('sub').textContent='Update to '+I.version}
+ $('existing').style.display=I.existing?'':'none';$('dir').value=I.dir;
+ if(!I.windows){$('dk').checked=$('sm').checked=false;$('dk').disabled=$('sm').disabled=true}
+ go(0);if(I.update)$('next').textContent='Update'})();
+$('back').onclick=()=>go(step-1);
+async function run(d,desktop,startMenu){
+  $('err').textContent='';dir=d;go(2);
+  let w=0;const tick=setInterval(()=>{w=Math.min(w+Math.random()*9,88);$('bar').style.width=w+'%';
+   $('what').textContent=w<35?'Copying files...':w<70?'Finishing up...':'Registering with Windows...'},160);
+  const [r]=await Promise.all([api('/api/install',{dir,desktop,startMenu}),new Promise(r=>setTimeout(r,1600))]);
+  clearInterval(tick);
+  if(r.error){go(1);$('err').textContent=r.error;return}
+  $('bar').style.width='100%';await new Promise(r=>setTimeout(r,350));
+  $('fin').textContent=(I.update?'Report Tracker was updated in ':'Report Tracker was installed to ')+dir+'.';go(3)
+}
+$('next').onclick=async()=>{
+ if(I.uninstall){
+  if($('next').dataset.done){return api('/api/quit',{})}
+  $('next').disabled=true;const r=await api('/api/uninstall',{removeData:$('rd').checked});
+  if(r.error){$('uerr').textContent=r.error;$('next').disabled=false;return}
+  document.querySelector('#u0').innerHTML='<div class="done">&#10003;</div><p>Report Tracker has been removed.</p>';$('next').textContent='Close';$('next').dataset.done=1;$('next').disabled=false;return}
+ if(step===0&&I.update){return run(I.dir,false,false)}
+ if(step===0)return go(1);
+ if(step===1){
+  return run($('dir').value,$('dk').checked,$('sm').checked)}
+ if(step===3){if($('launch').checked)await api('/api/launch',{dir});await api('/api/quit',{})}
+};
+</script></body></html>

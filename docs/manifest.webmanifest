@@ -1,0 +1,14 @@
+{
+ "name": "Report Tracker",
+ "short_name": "Report Tracker",
+ "description": "Track how many users/reports are done each day for A, B and C Range.",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "background_color": "#0e131b",
+ "theme_color": "#4f46e5",
+ "icons": [
+  {"src": "icon-192.png", "sizes": "192x192", "type": "image/png"},
+  {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"}
+ ]
+}

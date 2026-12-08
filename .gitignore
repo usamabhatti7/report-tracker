@@ -1,0 +1,5 @@
+ReportTracker.exe
+ReportTracker-Setup-*.exe
+installer/payload/
+tracker_data.json
+Tracking_User_Report.xlsx
