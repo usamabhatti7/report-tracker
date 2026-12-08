@@ -1,0 +1,9 @@
+# Netlify settings: publish the web version (docs/). No build step needed.
+[build]
+  publish = "docs"
+
+# The service worker must always be re-checked so new versions reach users.
+[[headers]]
+  for = "/sw.js"
+  [headers.values]
+    Cache-Control = "no-cache"

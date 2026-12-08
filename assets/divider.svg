@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 36" width="900" height="36" role="presentation">
+  <g fill="none" stroke-width="3" stroke-linecap="round">
+    <path stroke="#3b82f6" opacity=".9" d="M0 18 q37.5 -16 75 0 t75 0 t75 0 t75 0 t75 0 t75 0 t75 0 t75 0 t75 0 t75 0 t75 0 t75 0 t75 0 t75 0 t75 0 t75 0"><animateTransform attributeName="transform" type="translate" from="0 0" to="-150 0" dur="5s" repeatCount="indefinite"/></path>
+    <path stroke="#10b981" opacity=".8" d="M-50 18 q37.5 -16 75 0 t75 0 t75 0 t75 0 t75 0 t75 0 t75 0 t75 0 t75 0 t75 0 t75 0 t75 0 t75 0 t75 0 t75 0 t75 0"><animateTransform attributeName="transform" type="translate" from="0 0" to="-150 0" dur="7s" repeatCount="indefinite"/></path>
+    <path stroke="#f97316" opacity=".7" d="M-100 18 q37.5 -16 75 0 t75 0 t75 0 t75 0 t75 0 t75 0 t75 0 t75 0 t75 0 t75 0 t75 0 t75 0 t75 0 t75 0 t75 0 t75 0"><animateTransform attributeName="transform" type="translate" from="0 0" to="-150 0" dur="9s" repeatCount="indefinite"/></path>
+  </g>
+</svg>

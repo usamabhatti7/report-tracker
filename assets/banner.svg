@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 280" width="900" height="280" role="img" aria-label="Report Tracker - track daily reports for A, B and C Range">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0f172a"/><stop offset="1" stop-color="#25205e"/></linearGradient>
+    <linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1e2a4a"/><stop offset="1" stop-color="#0f172a"/></linearGradient>
+    <linearGradient id="tg" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#60a5fa"/><stop offset=".5" stop-color="#34d399"/><stop offset="1" stop-color="#fb923c"/></linearGradient>
+  </defs>
+  <rect width="900" height="280" fill="url(#bg)"/>
+
+  <!-- floating glow dots -->
+  <g fill="#818cf8" opacity=".35">
+    <circle cx="820" cy="60" r="5"><animate attributeName="cy" values="60;40;60" dur="5s" repeatCount="indefinite"/></circle>
+    <circle cx="760" cy="110" r="3"><animate attributeName="cy" values="110;90;110" dur="4s" repeatCount="indefinite"/></circle>
+    <circle cx="860" cy="130" r="4"><animate attributeName="cy" values="130;150;130" dur="6s" repeatCount="indefinite"/></circle>
+    <circle cx="690" cy="50" r="3"><animate attributeName="cy" values="50;68;50" dur="4.5s" repeatCount="indefinite"/></circle>
+  </g>
+
+  <!-- logo (bars grow, check mark draws) -->
+  <g transform="translate(58,62) scale(1.4)">
+    <rect width="128" height="128" rx="28" fill="url(#lg)"/>
+    <rect x="24" y="104" width="20" height="0" rx="6" fill="#3b82f6"><animate attributeName="y" from="104" to="68" dur=".7s" begin=".3s" fill="freeze"/><animate attributeName="height" from="0" to="36" dur=".7s" begin=".3s" fill="freeze"/></rect>
+    <rect x="54" y="104" width="20" height="0" rx="6" fill="#10b981"><animate attributeName="y" from="104" to="48" dur=".7s" begin=".5s" fill="freeze"/><animate attributeName="height" from="0" to="56" dur=".7s" begin=".5s" fill="freeze"/></rect>
+    <rect x="84" y="104" width="20" height="0" rx="6" fill="#f97316"><animate attributeName="y" from="104" to="28" dur=".7s" begin=".7s" fill="freeze"/><animate attributeName="height" from="0" to="76" dur=".7s" begin=".7s" fill="freeze"/></rect>
+    <path d="M28 40l10 10 20-24" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="60" stroke-dashoffset="60"><animate attributeName="stroke-dashoffset" from="60" to="0" dur=".5s" begin="1.3s" fill="freeze"/></path>
+  </g>
+
+  <!-- title -->
+  <g opacity="0">
+    <animate attributeName="opacity" from="0" to="1" dur=".8s" begin=".4s" fill="freeze"/>
+    <animateTransform attributeName="transform" type="translate" from="-30 0" to="0 0" dur=".8s" begin=".4s" fill="freeze"/>
+    <text x="260" y="128" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="58" font-weight="800" fill="#fff">Report <tspan fill="url(#tg)">Tracker</tspan></text>
+  </g>
+
+  <!-- rotating tagline -->
+  <g font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="21" fill="#cbd5e1">
+    <text x="262" y="170" opacity="0">Track daily reports for A · B · C Range
+      <animate attributeName="opacity" values="0;1;1;0;0" keyTimes="0;.04;.30;.34;1" dur="9s" begin="1.2s" repeatCount="indefinite"/></text>
+    <text x="262" y="170" opacity="0">Windows app + web app · installable &amp; offline
+      <animate attributeName="opacity" values="0;1;1;0;0" keyTimes="0;.04;.30;.34;1" dur="9s" begin="4.2s" repeatCount="indefinite"/></text>
+    <text x="262" y="170" opacity="0">Totals · history · dark mode · Excel export
+      <animate attributeName="opacity" values="0;1;1;0;0" keyTimes="0;.04;.30;.34;1" dur="9s" begin="7.2s" repeatCount="indefinite"/></text>
+  </g>
+
+  <!-- A / B / C pills -->
+  <g font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="17" font-weight="700" fill="#fff" text-anchor="middle">
+    <g><animateTransform attributeName="transform" type="translate" values="0 0;0 -5;0 0" dur="2.6s" begin="0s" repeatCount="indefinite"/>
+      <rect x="262" y="196" width="112" height="34" rx="17" fill="#2563eb"/><text x="318" y="219">A Range</text></g>
+    <g><animateTransform attributeName="transform" type="translate" values="0 0;0 -5;0 0" dur="2.6s" begin=".45s" repeatCount="indefinite"/>
+      <rect x="388" y="196" width="112" height="34" rx="17" fill="#059669"/><text x="444" y="219">B Range</text></g>
+    <g><animateTransform attributeName="transform" type="translate" values="0 0;0 -5;0 0" dur="2.6s" begin=".9s" repeatCount="indefinite"/>
+      <rect x="514" y="196" width="112" height="34" rx="17" fill="#ea580c"/><text x="570" y="219">C Range</text></g>
+  </g>
+
+  <!-- moving waves -->
+  <path fill="#6366f1" opacity=".22" d="M0 250 q75 -26 150 0 t150 0 t150 0 t150 0 t150 0 t150 0 t150 0 t150 0 t150 0 t150 0 V280 H0Z">
+    <animateTransform attributeName="transform" type="translate" from="0 0" to="-300 0" dur="9s" repeatCount="indefinite"/></path>
+  <path fill="#10b981" opacity=".16" d="M-150 258 q75 -22 150 0 t150 0 t150 0 t150 0 t150 0 t150 0 t150 0 t150 0 t150 0 t150 0 V280 H-150Z">
+    <animateTransform attributeName="transform" type="translate" from="0 0" to="-300 0" dur="6s" repeatCount="indefinite"/></path>
+</svg>

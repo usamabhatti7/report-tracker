@@ -1,70 +1,129 @@
-<p align="center"><img src="logo.svg" width="96" alt="Report Tracker logo"></p>
+<p align="center">
+  <img src="assets/banner.svg" alt="Report Tracker - track daily reports for A, B and C Range" width="100%">
+</p>
 
-# Report Tracker  `v1.1.0`
+<p align="center">
+  <a href="https://usamabhatti7.github.io/report-tracker/"><img alt="Open the web app" src="https://img.shields.io/badge/web%20app-open%20now-4f46e5?style=for-the-badge&logo=googlechrome&logoColor=white"></a>
+  <a href="../../releases/latest"><img alt="Download for Windows" src="https://img.shields.io/github/v/release/usamabhatti7/report-tracker?style=for-the-badge&label=download&logo=windows&logoColor=white&color=0078D6"></a>
+  <img alt="Built with Go" src="https://img.shields.io/badge/built%20with-Go-00ADD8?style=for-the-badge&logo=go&logoColor=white">
+  <img alt="Made by UB Labs" src="https://img.shields.io/badge/made%20by-UB%20Labs-0f172a?style=for-the-badge">
+</p>
 
-A small Windows app to log how many users/reports you finished each day for **A Range (blue), B Range (green) and C Range (orange)**.
-The Excel export uses the format `Date | Users Tracked | Range`.
+<p align="center">
+  <b>Log how many users or reports you finish each day, split by <span>A&nbsp;Range</span> (blue), <span>B&nbsp;Range</span> (green) and <span>C&nbsp;Range</span> (orange).</b><br>
+  See today's total at a glance, browse the full history, and export to Excel.
+</p>
 
-## Features
-- **Today** tab: today's total and per-range counts, entry form (date, users tracked, range), today's entries
-- **History** tab: all-time totals for A, B and C Range, full table, filter by range
-- Light / dark mode switch (remembered)
-- Smooth animations (respects the system "reduce motion" setting)
-- **Save to Excel** -> `Tracking_User_Report.xlsx` next to the exe
-- Data stored in `tracker_data.json` next to the exe. Closing the window quits the app.
+<p align="center">
+  <img src="assets/demo.gif" alt="Report Tracker demo: adding entries, filtering history and switching to dark mode" width="720">
+</p>
 
-## Web version
-The same app runs in any browser, on desktop or phone: **https://usamabhatti7.github.io/report-tracker/**
-- Entries are saved in the browser on that device (no account, nothing is uploaded).
-- **Save to Excel** downloads `Tracking_User_Report.xlsx`; **Backup / Restore** copies your data to another browser or device
-  (it can also restore the Windows app's `tracker_data.json`).
-- Can be installed as an app from Chrome/Edge ("Install as app") and works offline.
-- Files live in `docs/` and are generated from `index.html` by `python3 build_web.py` - re-run it after changing `index.html` or `VERSION`.
-- Hosting: GitHub Pages. One-time setup: repo **Settings -> Pages -> Build and deployment -> Deploy from a branch -> `main` / `/docs` -> Save**.
+<p align="center"><img src="assets/divider.svg" alt="" width="100%"></p>
 
-## Install
-Download **`ReportTracker-Setup-v1.1.0.exe`** from the [Releases](../../releases) page and run it.
-The setup wizard installs the app for your user (no administrator rights), adds Start Menu / Desktop shortcuts and
-registers it in **Windows Settings > Apps** so you can uninstall it like any other program.
-(`ReportTracker.exe` on the same page is the portable version - no install needed.)
+## ✨ Features
 
-Windows SmartScreen may warn about an unknown publisher (the exe isn't code-signed): *More info -> Run anyway*.
+| | |
+|---|---|
+| 📅 **Today** | Today's total plus A / B / C counts, a live share bar, and a quick entry form (date, users tracked, range) |
+| 🗂️ **History** | All-time totals per range, every entry in a table, filter by range |
+| 📤 **Excel export** | One click to `Tracking_User_Report.xlsx` in the format `Date \| Users Tracked \| Range` |
+| 🌗 **Light & dark** | Switch themes any time, your choice is remembered |
+| 🎬 **Smooth animations** | Counting numbers, floating **+N** on add, slide-out on delete (respects "reduce motion") |
+| 🪟 **Windows app** | Proper installer + uninstaller, Start Menu / Desktop shortcuts, **auto-update** |
+| 🌐 **Web app** | Same screen in any browser or phone, installable and works offline |
+| 🔒 **Private** | No account, no tracking. Your entries stay on your device |
 
-Where things are saved:
-- Data: `%AppData%\UB Labs\Report Tracker\tracker_data.json` (kept when you update; optionally deleted on uninstall)
-- Excel export: `Documents\Report Tracker\Tracking_User_Report.xlsx`
+## 🖼️ Screenshots
 
-## Build
-Needs [Go](https://go.dev/dl/) 1.21+. No other dependencies.
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/today-dark.png">
+    <img src="assets/today-light.png" alt="Today tab" width="46%">
+  </picture>
+  &nbsp;
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/history-dark.png">
+    <img src="assets/history-light.png" alt="History tab" width="46%">
+  </picture>
+</p>
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/mobile-dark.png">
+    <img src="assets/mobile-light.png" alt="Phone layout" width="24%">
+  </picture>
+</p>
+
+<p align="center"><img src="assets/divider.svg" alt="" width="100%"></p>
+
+## 🚀 Get it
+
+### 🪟 Windows app
+1. Download **`ReportTracker-Setup-v1.5.0.exe`** from the [latest release](../../releases/latest) and run it.
+2. Follow the wizard. It installs for your user only (**no administrator rights**), adds shortcuts and registers in **Windows Settings → Apps**, so you can uninstall it like any other program.
+3. The app checks for new versions on startup and offers a one-click **Update now**.
+
+> `ReportTracker.exe` on the same page is the portable version, no install needed.
+> Windows SmartScreen may warn about an unknown publisher (the app isn't code-signed): choose **More info → Run anyway**.
+
+### 🌐 Web app
+Open **<https://usamabhatti7.github.io/report-tracker/>** on desktop or phone.
+- Entries are saved in that browser on that device. Use **Backup / Restore** to move them elsewhere (it can also restore the Windows app's `tracker_data.json`).
+- Choose **Install as app** in Chrome or Edge to use it like a normal app, even offline.
+
+### 📁 Where the Windows app saves things
+| What | Location |
+|---|---|
+| Entries | `%AppData%\UB Labs\Report Tracker\tracker_data.json` (kept on update, optionally removed on uninstall) |
+| Excel export | `Documents\Report Tracker\Tracking_User_Report.xlsx` |
+
+## 🛠️ For developers
+
+<details>
+<summary><b>Build, release and hosting</b></summary>
+
+<br>
+
+**Build** (needs [Go](https://go.dev/dl/) 1.21+, no other dependencies)
 - Windows: double-click `build.bat`
-- Linux/macOS: `./build.sh`
+- Linux / macOS: `./build.sh`
 
-Both produce `ReportTracker.exe` and `ReportTracker-Setup-<version>.exe` (the version comes from the `VERSION` file).
+Both produce `ReportTracker.exe` and `ReportTracker-Setup-<version>.exe`. The version comes from the `VERSION` file.
 
-## Updates
-On startup the app checks this repository's latest GitHub Release. If a newer version exists, a banner offers **Update now**:
-it downloads the new `ReportTracker-Setup-vX.exe` from the release and runs it; your data is kept. You can also click
-**Check for updates** at the bottom of the window. If you fork the project, change `repoOwner` / `repoName` in `update.go`.
+**Release**: push a tag such as `v1.5.0`; GitHub Actions builds both executables and attaches them to a GitHub Release.
 
-## Release
-Push a tag like `v1.1.0` and GitHub Actions builds the exe and attaches it to a GitHub Release.
+**Auto-update**: on startup the app asks GitHub for this repo's latest release and, if it is newer, offers to download and run its installer. Forking? Change `repoOwner` / `repoName` in `update.go`.
 
-## Files
-- `main.go` - local server, data storage, Excel export
-- `docs/` - the web version (GitHub Pages), generated by `build_web.py`
-- `build_web.py` - builds `docs/` from `index.html`
-- `update.go` - update check against GitHub Releases + one-click update
-- `installer/` - setup wizard + uninstaller (embeds the app exe; built by the build scripts)
-- `VERSION` - version number used by the build scripts
-- `icon.ico` - shortcut / uninstall icon
-- `index.html` - the user interface (embedded into the exe)
-- `logo.svg` - app logo
+**Web version**: the files in `docs/` are generated from `index.html` by `python3 build_web.py`; re-run it after changing `index.html` or `VERSION`.
+- *GitHub Pages*: **Settings → Pages → Deploy from a branch → `main` / `/docs`**.
+- *Netlify*: import the repo. `netlify.toml` already publishes `docs/`, and no build command is needed.
 
-## Changelog
-- **v1.3.0** - Web version (`docs/`, GitHub Pages): same screen, entries saved in the browser, Excel export, backup/restore, installable and works offline.
-- **v1.2.0** - Update check on startup (and a "Check for updates" button) with one-click **Update now**; more animations (floating +N on add, A/B/C share bar, slide-out on delete, staggered rows, update banner); author name is now Usama Bhatti.
-- **v1.1.0** - Fixed: entries could not be deleted (IDs were too large for the browser) and adding could fail silently. Errors now show in the window, delete asks for confirmation inline, a stale older instance no longer blocks the app, damaged data files are backed up instead of overwritten, data is saved atomically.
-- **v1.0.0** - first release: Today/History tabs, A/B/C totals, light/dark mode, animations, Excel export, installer + uninstaller
+**Project layout**
 
----
-&copy; 2026 **UB Labs** &middot; Created by Usama Bhatti
+| Path | Purpose |
+|---|---|
+| `main.go` | Local server, data storage, Excel export |
+| `update.go` | Update check against GitHub Releases + one-click update |
+| `index.html` | The screen (embedded into the Windows app) |
+| `installer/` | Setup wizard + uninstaller |
+| `docs/`, `build_web.py` | Web version and its generator |
+| `netlify.toml` | Netlify settings |
+| `assets/` | README banner, screenshots, demo |
+| `VERSION`, `icon.ico`, `logo.svg` | Version number and branding |
+
+</details>
+
+## 📝 Changelog
+
+- **v1.5.0**: README redesign with animated banner, demo and screenshots.
+- **v1.4.0**: `netlify.toml` so Netlify publishes the web version automatically.
+- **v1.3.0**: Web version (GitHub Pages): browser storage, Excel export, backup / restore, installable and offline.
+- **v1.2.0**: Update check on startup with one-click **Update now**; more animations; author name.
+- **v1.1.0**: Fixed deleting and adding entries; errors now show in the window; safer saving.
+- **v1.0.0**: First release: Today / History tabs, A / B / C totals, light / dark mode, Excel export, installer.
+
+<p align="center"><img src="assets/divider.svg" alt="" width="100%"></p>
+
+<p align="center">
+  Made with ❤️ by <b>Usama Bhatti</b> &middot; <b>UB Labs</b> &middot; &copy; 2026
+</p>

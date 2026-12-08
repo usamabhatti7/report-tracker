@@ -31,7 +31,7 @@ var indexHTML []byte
 var logoSVG []byte
 
 // Version of the app (shown in the UI).
-var Version = "v1.3.0" // overridden at build time via -ldflags "-X main.Version=..."
+var Version = "v1.5.0" // overridden at build time via -ldflags "-X main.Version=..."
 
 // Entry is one row, same as one row of the Excel sheet.
 type Entry struct {

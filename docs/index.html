@@ -170,7 +170,7 @@ addEventListener('resize',ink);
 /* ---- data ---- */
 function stag(tb){if(!tb)return;tb.classList.remove('stag');void tb.offsetWidth;tb.classList.add('stag');clearTimeout(tb._t);tb._t=setTimeout(()=>tb.classList.remove('stag'),1200)}
 const banner=m=>{$('banner').textContent=m||'';$('banner').classList.toggle('on',!!m)};
-const VERSION='v1.3.0',KEY='reportTracker.entries';
+const VERSION='v1.5.0',KEY='reportTracker.entries';
 const load=()=>{try{const a=JSON.parse(localStorage.getItem(KEY));return Array.isArray(a)?a:[]}catch(e){return []}};
 const persist=a=>{try{localStorage.setItem(KEY,JSON.stringify(a))}catch(e){throw new Error('Could not save: this browser is blocking or has full storage.')}};
 const todayStr0=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};

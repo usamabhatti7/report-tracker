@@ -1,5 +1,5 @@
 // Report Tracker service worker: network first, falls back to the cache when offline.
-const C = "rt-v1.3.0";
+const C = "rt-v1.5.0";
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(C).then(c => c.addAll(["./", "index.html", "logo.svg", "manifest.webmanifest", "icon-192.png", "icon-512.png"])).then(() => self.skipWaiting()));
 });
