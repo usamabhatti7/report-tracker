@@ -31,7 +31,7 @@
 | 🎬 **Smooth animations** | Counting numbers, floating **+N** on add, slide-out on delete (respects "reduce motion") |
 | 🪟 **Windows app** | Proper installer + uninstaller, Start Menu / Desktop shortcuts, **auto-update** |
 | 🌐 **Web app** | Same screen in any browser or phone, installable and works offline |
-| 👥 **Accounts & team** | Sign up / log in (Windows and web share one login). Everyone sees their own entries; **admins** get a **Team** tab with everyone's totals, and the **super admin** can also change roles. Log in with email or username |
+| 👥 **Accounts & team** | Sign up / log in (Windows and web share one login). Everyone sees their own entries; **admins** get a **Team** tab with everyone's totals, and the **super admin** can open any person, edit or delete their entries, and manage accounts. Log in with email or username |
 | 🔒 **Private** | Row-level security in the database: users can never read each other's entries. No tracking |
 
 ## 🖼️ Screenshots
@@ -76,7 +76,7 @@ Logins and data live in a free [Supabase](https://supabase.com) project that you
 ## 🚀 Get it
 
 ### 🪟 Windows app
-1. Download **`ReportTracker-Setup-v1.7.0.exe`** from the [latest release](../../releases/latest) and run it.
+1. Download **`ReportTracker-Setup-v1.8.0.exe`** from the [latest release](../../releases/latest) and run it.
 2. Follow the wizard. It installs for your user only (**no administrator rights**), adds shortcuts and registers in **Windows Settings → Apps**, so you can uninstall it like any other program.
 3. The app checks for new versions on startup and offers a one-click **Update now**.
 
@@ -107,7 +107,7 @@ Open **<https://usamabhatti7.github.io/report-tracker/>** on desktop or phone.
 
 Both produce `ReportTracker.exe` and `ReportTracker-Setup-<version>.exe`. The version comes from the `VERSION` file.
 
-**Release**: push a tag such as `v1.7.0`; GitHub Actions builds both executables and attaches them to a GitHub Release.
+**Release**: push a tag such as `v1.8.0`; GitHub Actions builds both executables and attaches them to a GitHub Release.
 
 **Auto-update**: on startup the app asks GitHub for this repo's latest release and, if it is newer, offers to download and run its installer. Forking? Change `repoOwner` / `repoName` in `update.go`.
 
@@ -134,6 +134,7 @@ Both produce `ReportTracker.exe` and `ReportTracker-Setup-<version>.exe`. The ve
 
 ## 📝 Changelog
 
+- **v1.8.0**: **Account** tab (details, change password, sign out); super admin can open any user to see their entries and add / edit / delete them, rename users, send a password reset, change roles and delete accounts.
 - **v1.7.0**: Log in with username or email; **super admin** role that can promote/demote admins; admin role renamed in the UI.
 - **v1.6.0**: Sign up / log in, shared Supabase database for Windows + web, admin **Team** tab with Excel export, one-time import of old local entries.
 - **v1.5.0**: README redesign with animated banner, demo and screenshots.

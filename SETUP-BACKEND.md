@@ -34,6 +34,10 @@ Do this once. About 10 minutes.
 
 Roles: **User** (own entries) → **Admin** (also sees the Team tab) → **Super admin** (also changes roles). Only one super admin is set by SQL; nobody can change it from the app.
 
+Click any name in the Team tab (or People list) to open that person: the super admin can add, edit and delete their entries, rename them, send them a password reset email, change their role, or delete the account. Admins can only look.
+
+**Upgrading an existing project:** run `supabase/upgrade-1.7.sql` (if you haven't) and then `supabase/upgrade-1.8.sql` in the SQL Editor.
+
 ## Notes
 - Log in with **email or username** plus password; the username chosen at sign-up is what admins see. (Passwords: at least 8 characters.)
 - The Windows app now needs internet.

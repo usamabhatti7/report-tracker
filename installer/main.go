@@ -38,7 +38,7 @@ var iconICO []byte
 //go:embed ui.html
 var uiHTML []byte
 
-var version = "v1.7.0" // overridden at build time via -ldflags "-X main.version=..."
+var version = "v1.8.0" // overridden at build time via -ldflags "-X main.version=..."
 
 const (
 	appName   = "Report Tracker"

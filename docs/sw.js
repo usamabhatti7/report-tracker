@@ -1,6 +1,6 @@
 // Report Tracker service worker: keeps the app shell available offline.
 // It only handles this site's own files - never the online database/login requests.
-const C = "rt-v1.7.0";
+const C = "rt-v1.8.0";
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(C).then(c => c.addAll(["./", "index.html", "config.js", "logo.svg", "manifest.webmanifest", "icon-192.png", "icon-512.png"])).then(() => self.skipWaiting()));
 });

@@ -97,6 +97,12 @@ body:not(.authed) .wrap{display:none}
 #who{display:none;align-items:center;gap:8px;font-size:13px;color:var(--mute);margin-right:4px}
 body.authed #who{display:flex}
 #whoName{font-weight:700;color:var(--ink);max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ulink{color:var(--acc);font-weight:700;cursor:pointer}.ulink:hover{text-decoration:underline}
+button.danger{color:var(--bad);border-color:var(--bad)}
+.rowact{white-space:nowrap;text-align:right}.rowact button{padding:4px 10px;font-size:12px;margin-left:4px}
+.acct{max-width:420px}.acct .kv{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--line);font-size:14px}.acct .kv small{color:var(--mute);font-weight:600}
+.acct form div{margin-top:10px}.acct .btns{display:flex;gap:8px;margin-top:14px}
+.uhead{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:12px}.uhead h3{margin:0}.uhead .grp select{width:auto}.uhead .grp{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .rolebadge{font-size:11px;font-weight:700;color:var(--accInk);background:var(--acc);border-radius:20px;padding:1px 8px}
 @media(max-width:560px){#who{flex-direction:column;align-items:flex-end;gap:0}}
 #auth{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:var(--bg);overflow:auto;padding:16px;z-index:100}
@@ -130,7 +136,7 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
 <!--[desktop]--><div id="upd"><span class="dot"></span><div class="txt"><b id="updT"></b><div class="date" id="updS"></div></div><a id="updN" href="#" target="_blank" rel="noopener" style="display:none">What's new</a><button class="primary" id="updGo">Update now</button><button id="updLater">Later</button></div><!--[/desktop]-->
 <div id="banner" role="alert"></div>
 <div id="imp"><div class="txt"><b id="impT"></b><div class="date">Upload them to your account so they are saved online and available everywhere.</div></div><button class="primary" id="impGo">Upload</button><button id="impNo">Not now</button></div>
-<div class="tabs"><button class="tab on" data-v="today">Today</button><button class="tab" data-v="hist">History</button><button class="tab" data-v="team" id="teamTab" style="display:none">Team</button><span class="ink" id="ink"></span></div>
+<div class="tabs"><button class="tab on" data-v="today">Today</button><button class="tab" data-v="hist">History</button><button class="tab" data-v="team" id="teamTab" style="display:none">Team</button><button class="tab" data-v="acct">Account</button><span class="ink" id="ink"></span></div>
 
 <div class="view on" id="v-today">
 <div class="panel">
@@ -169,6 +175,36 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
 <div class="msg" id="msg"></div>
 <div class="msg">Your entries are stored in your account online, so you see the same data in the Windows app and in the web app after logging in.</div>
 </div>
+<div class="view" id="v-acct">
+<div class="acct">
+<div class="panel"><h3 style="margin:0 0 8px">My account</h3><div id="acInfo"></div></div>
+<div class="panel"><h3 style="margin:0 0 4px">Change password</h3>
+ <form id="pwf" novalidate>
+  <div><label>Current password</label><input type="password" id="pw-cur" autocomplete="current-password"></div>
+  <div><label>New password (min. 8 characters)</label><input type="password" id="pw-new" autocomplete="new-password"></div>
+  <div><label>Repeat new password</label><input type="password" id="pw-new2" autocomplete="new-password"></div>
+  <div class="btns"><button class="primary" type="submit">Update password</button></div>
+ </form><div class="amsg" id="pwmsg" role="alert" style="text-align:left"></div></div>
+<div class="panel"><button id="acOut" class="danger">Sign out</button></div>
+</div></div>
+<div class="view" id="v-udet">
+<div class="uhead"><div class="grp"><button id="ubk">&larr; Back to Team</button><h3 id="uname"></h3><span class="rolebadge" id="urole"></span></div>
+ <div class="grp" id="uact" style="display:none"><select id="urolesel"><option value="user">User</option><option value="admin">Admin</option></select><button id="urn">Rename</button><button id="urs">Send password reset</button><button id="udel" class="danger">Delete user</button></div></div>
+<div class="panel" id="urnbox" style="display:none"><div style="display:flex;gap:8px"><input id="urnin" maxlength="24" placeholder="New username"><button class="primary" id="urnok">Save</button><button id="urnno">Cancel</button></div></div>
+<div class="panel summary">
+ <div class="stat"><small>All-time total</small><b id="uT">0</b></div>
+ <div class="stat" style="--c:var(--A)"><small>A Range</small><b id="uA">0</b></div>
+ <div class="stat" style="--c:var(--B)"><small>B Range</small><b id="uB">0</b></div>
+ <div class="stat" style="--c:var(--C)"><small>C Range</small><b id="uC">0</b></div>
+</div>
+<div class="panel" id="uadd" style="display:none"><form id="uaf" style="display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end">
+ <div style="flex:1 1 140px"><label>Date</label><input type="date" id="uad" required></div>
+ <div style="flex:1 1 120px"><label>Users Tracked</label><input type="number" id="uac" min="1" max="100000" required></div>
+ <div style="flex:1 1 120px"><label>Range</label><select id="uar"><option value="A">A Range</option><option value="B">B Range</option><option value="C">C Range</option></select></div>
+ <button class="primary" type="submit">Add for this user</button></form></div>
+<table><thead><tr><th>Date</th><th class="num">Users Tracked</th><th>Range</th><th></th></tr></thead><tbody id="urows"></tbody></table>
+<div class="msg" id="umsg"></div>
+</div>
 <div class="view" id="v-team">
 <div class="bar"><div class="filter"><h3>Team overview</h3><select id="tper"><option value="today">Today</option><option value="7">Last 7 days</option><option value="30">Last 30 days</option><option value="month">This month</option><option value="all">All time</option></select></div><div class="btns2"><button id="tref">Refresh</button><button class="primary" id="texp">Save team Excel</button></div></div>
 <div class="panel summary">
@@ -180,7 +216,7 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
 <table><thead><tr><th>User</th><th class="num">A</th><th class="num">B</th><th class="num">C</th><th class="num">Total</th><th style="width:26%">Share</th></tr></thead><tbody id="trows"></tbody></table>
 <div id="people" style="display:none"><h3 style="margin:26px 0 10px">People <small style="font-weight:500;color:var(--mute)">(super admin)</small></h3>
 <table><thead><tr><th>Username</th><th>Role</th></tr></thead><tbody id="prows"></tbody></table>
-<div class="msg">Admins can see everyone's totals. Only you can change roles. Changes apply the next time that person logs in.</div></div>
+<div class="msg">Click a name to see what that person did. As super admin you can edit or delete their entries, rename them, send a password reset, change their role or delete the account.</div></div>
 <div class="msg" id="tmsg"></div>
 </div>
 <footer>Report Tracker <span id="ver2"></span> &middot; &copy; 2026 UB Labs &middot; Created by Usama Bhatti<!--[desktop]--><div style="margin-top:6px"><span class="upstat" id="upStat"></span> <button class="linkbtn" id="upBtn">Check for updates</button></div><!--[/desktop]--><!--[web]--><div style="margin-top:6px"><button class="linkbtn" id="installBtn" style="display:none">Install as app</button> <a class="linkbtn" style="text-decoration:none" href="https://github.com/usamabhatti7/report-tracker/releases/latest" target="_blank" rel="noopener">Get the Windows app</a></div><!--[/web]--></footer>
@@ -282,6 +318,8 @@ function friendly(m,st){
   if(/email not confirmed/i.test(m))return 'Please confirm your email first (check your inbox), then log in.';
   if(/already registered|already been registered/i.test(m))return 'An account with this email already exists. Log in instead.';
   if(/password should be at least|weak password/i.test(m))return 'Password is too weak (use at least 8 characters).';
+  if(/profiles_username_lower|duplicate key/i.test(m))return 'That username is taken.';
+  if(/profiles_username_check/i.test(m))return 'Username: 3-24 letters, numbers, dot, dash or underscore.';
   if(/rate limit|too many/i.test(m)||st===429)return 'Too many attempts. Please wait a minute and try again.';
   if(/invalid.*email|email.*invalid|unable to validate email/i.test(m))return 'That email address is not accepted.';
   if(/signups? (not allowed|are disabled)|signup is disabled/i.test(m))return 'New sign-ups are turned off on the server.';
@@ -501,12 +539,12 @@ function inPeriod(d){
 const isAdminRole=r=>r==='admin'||r==='super';
 function drawTeam(){
   if(!TEAM)return;
-  const agg=new Map(TEAM.ps.map(p=>[p.id,{name:p.username,A:0,B:0,C:0}])),tot={A:0,B:0,C:0};
+  const agg=new Map(TEAM.ps.map(p=>[p.id,{id:p.id,name:p.username,A:0,B:0,C:0}])),tot={A:0,B:0,C:0};
   TEAM.es.forEach(e=>{if(!inPeriod(e.entry_date))return;const u=agg.get(e.user_id)||agg.set(e.user_id,{name:'(unknown)',A:0,B:0,C:0}).get(e.user_id);u[e.range_code]+=e.users_tracked;tot[e.range_code]+=e.users_tracked});
   num($('tA'),tot.A);num($('tB'),tot.B);num($('tC'),tot.C);num($('tT'),tot.A+tot.B+tot.C);
   const users=[...agg.values()].map(u=>({...u,T:u.A+u.B+u.C})).sort((a,b)=>b.T-a.T||a.name.localeCompare(b.name));
   const mx=Math.max(1,...users.map(u=>u.T));
-  $('trows').innerHTML=users.map((u,i)=>`<tr style="--i:${Math.min(i,14)}"><td><b>${esc(u.name)}</b></td><td class="num">${u.A}</td><td class="num">${u.B}</td><td class="num">${u.C}</td><td class="num"><b>${u.T}</b></td><td><div class="sbar" style="width:${u.T*100/mx}%;min-width:${u.T?6:0}px"><i style="--c:var(--A);width:${u.T?u.A*100/u.T:0}%"></i><i style="--c:var(--B);width:${u.T?u.B*100/u.T:0}%"></i><i style="--c:var(--C);width:${u.T?u.C*100/u.T:0}%"></i></div></td></tr>`).join('')||'<tr><td colspan=6>No users yet.</td></tr>';
+  $('trows').innerHTML=users.map((u,i)=>`<tr style="--i:${Math.min(i,14)}"><td><a class="ulink" data-uid="${esc(u.id||'')}">${esc(u.name)}</a></td><td class="num">${u.A}</td><td class="num">${u.B}</td><td class="num">${u.C}</td><td class="num"><b>${u.T}</b></td><td><div class="sbar" style="width:${u.T*100/mx}%;min-width:${u.T?6:0}px"><i style="--c:var(--A);width:${u.T?u.A*100/u.T:0}%"></i><i style="--c:var(--B);width:${u.T?u.B*100/u.T:0}%"></i><i style="--c:var(--C);width:${u.T?u.C*100/u.T:0}%"></i></div></td></tr>`).join('')||'<tr><td colspan=6>No users yet.</td></tr>';
   stag($('trows'));
   drawPeople();
 }
@@ -515,7 +553,7 @@ function drawPeople(){
   $('prows').innerHTML=TEAM.ps.map(p=>{
     const sel=p.role==='super'||p.id===session.user.id?`<b>${p.role==='super'?'Super admin':esc(p.role)}</b>`
       :`<select data-uid="${esc(p.id)}"><option value="user"${p.role==='user'?' selected':''}>User</option><option value="admin"${p.role==='admin'?' selected':''}>Admin</option></select>`;
-    return `<tr><td><b>${esc(p.username)}</b></td><td>${sel}</td></tr>`}).join('');
+    return `<tr><td><a class="ulink" data-uid="${esc(p.id)}">${esc(p.username)}</a></td><td>${sel}</td></tr>`}).join('');
   $('prows').querySelectorAll('select').forEach(el=>el.onchange=async()=>{
     el.disabled=true;
     try{await rest('POST','rpc/set_role',{body:{p_user:el.dataset.uid,p_role:el.value}});const p=TEAM.ps.find(x=>x.id===el.dataset.uid);if(p)p.role=el.value;$('tmsg').textContent=''}
@@ -580,13 +618,110 @@ $('a-reset').onsubmit=ev=>{ev.preventDefault();busy($('a-reset'),async()=>{
 })};
 $('signout').onclick=()=>signOut(false);
 
+/* ---- account tab: details, change password, sign out ---- */
+const roleLabel=r=>r==='super'?'Super admin':r==='admin'?'Admin':'User';
+function drawAccount(){
+  $('acInfo').innerHTML=`<div class="kv"><small>Username</small><b>${esc(profile.username)}</b></div><div class="kv"><small>Email</small><span>${esc(session.user.email||'')}</span></div><div class="kv"><small>Role</small><b>${roleLabel(profile.role)}</b></div>`;
+}
+$('acOut').onclick=()=>signOut(false);
+$('pwf').onsubmit=ev=>{ev.preventDefault();const m=$('pwmsg');m.className='amsg';m.style.textAlign='left';m.textContent='';
+  const cur=$('pw-cur').value,n=$('pw-new').value;
+  (async()=>{
+    if(!cur)throw new Error('Enter your current password.');
+    if(n.length<8)throw new Error('New password must be at least 8 characters.');
+    if(n!==$('pw-new2').value)throw new Error('The two new passwords do not match.');
+    if(n===cur)throw new Error('The new password must be different.');
+    try{await authCall('token?grant_type=password',{body:{email:session.user.email,password:cur}})}catch(e){throw new Error(/wrong email or password/i.test(e.message)?'Your current password is wrong.':e.message)}
+    await ensureFresh();await authCall('user',{method:'PUT',body:{password:n},token:session.access_token});
+    $('pw-cur').value=$('pw-new').value=$('pw-new2').value='';m.className='amsg ok';m.textContent='Password updated.';
+  })().catch(e=>{m.textContent=e.message});
+};
+
+/* ---- one person's entries: admins read, the super admin edits ---- */
+let UD=null;
+const isSuper=()=>!!profile&&profile.role==='super';
+function showOnly(id){document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id===id));stag($(id).querySelector('tbody'))}
+function umsg(t,ok){$('umsg').textContent=t||'';$('umsg').style.color=ok?'var(--ok,#059669)':''}
+function openUser(uid){
+  const p=TEAM&&TEAM.ps.find(x=>x.id===uid);if(!p)return;
+  UD={uid,name:p.username,role:p.role,rows:[],edit:null};
+  const manage=isSuper()&&uid!==session.user.id&&p.role!=='super';
+  $('uname').textContent=p.username;$('urole').textContent=roleLabel(p.role);
+  $('uact').style.display=manage?'':'none';$('uadd').style.display=isSuper()?'':'none';$('urnbox').style.display='none';
+  $('urolesel').value=p.role==='admin'?'admin':'user';$('uad').value=todayStr0();$('uac').value='';umsg('');
+  showOnly('v-udet');loadUser();
+}
+async function loadUser(){
+  try{UD.rows=await fetchAll('entries?select=id,entry_date,range_code,users_tracked&user_id=eq.'+encodeURIComponent(UD.uid)+'&order=entry_date.desc,id.desc');drawUser()}
+  catch(e){umsg(e.message)}
+}
+function drawUser(){
+  const t={A:0,B:0,C:0};UD.rows.forEach(r=>t[r.range_code]+=r.users_tracked);
+  num($('uA'),t.A);num($('uB'),t.B);num($('uC'),t.C);num($('uT'),t.A+t.B+t.C);
+  const sup=isSuper();
+  $('urows').innerHTML=UD.rows.length?UD.rows.map((r,i)=>{
+    if(UD.edit===r.id)return `<tr><td><input type="date" id="ed-d" value="${esc(r.entry_date)}"></td><td><input type="number" id="ed-c" min="1" max="100000" value="${r.users_tracked}"></td><td><select id="ed-r">${['A','B','C'].map(x=>`<option value="${x}"${x===r.range_code?' selected':''}>${x} Range</option>`).join('')}</select></td><td class="rowact"><button class="primary" data-act="save" data-id="${r.id}">Save</button><button data-act="cancel">Cancel</button></td></tr>`;
+    return `<tr style="--i:${Math.min(i,14)}"><td>${esc(r.entry_date)}</td><td class="num">${r.users_tracked}</td><td><span class="badge" style="--c:var(--${r.range_code})">${r.range_code} Range</span></td><td class="rowact">${sup?`<button data-act="edit" data-id="${r.id}">Edit</button><button class="danger" data-act="del" data-id="${r.id}">Delete</button>`:''}</td></tr>`}).join('')
+    :'<tr><td colspan="4" style="color:var(--mute)">No entries yet.</td></tr>';
+}
+const afterChange=()=>{loadUser();loadTeam().catch(()=>{})};
+$('urows').onclick=async ev=>{
+  const b=ev.target.closest('button');if(!b||!isSuper())return;const id=+b.dataset.id;umsg('');
+  try{
+    if(b.dataset.act==='edit'){UD.edit=id;drawUser()}
+    else if(b.dataset.act==='cancel'){UD.edit=null;drawUser()}
+    else if(b.dataset.act==='save'){
+      const e={entry_date:$('ed-d').value,range_code:$('ed-r').value,users_tracked:+$('ed-c').value};
+      if(!/^\d{4}-\d{2}-\d{2}$/.test(e.entry_date)||!Number.isInteger(e.users_tracked)||e.users_tracked<1||e.users_tracked>100000)throw new Error('Enter a valid date and a count between 1 and 100000.');
+      await rest('PATCH','entries?id=eq.'+id,{body:e,prefer:'return=minimal'});UD.edit=null;umsg('Entry updated.',true);afterChange()}
+    else if(b.dataset.act==='del'){
+      if(!confirm('Delete this entry?'))return;
+      await rest('DELETE','entries?id=eq.'+id,{prefer:'return=minimal'});umsg('Entry deleted.',true);afterChange()}
+  }catch(e){umsg(e.message)}
+};
+$('uaf').onsubmit=async ev=>{ev.preventDefault();umsg('');
+  try{
+    const e={user_id:UD.uid,entry_date:$('uad').value,range_code:$('uar').value,users_tracked:+$('uac').value};
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(e.entry_date)||!Number.isInteger(e.users_tracked)||e.users_tracked<1||e.users_tracked>100000)throw new Error('Enter a valid date and a count between 1 and 100000.');
+    await rest('POST','entries',{body:e,prefer:'return=minimal'});$('uac').value='';umsg('Entry added.',true);afterChange()
+  }catch(e){umsg(e.message)}
+};
+$('ubk').onclick=()=>{UD=null;showOnly('v-team');drawTeam()};
+$('urolesel').onchange=async()=>{
+  try{await rest('POST','rpc/set_role',{body:{p_user:UD.uid,p_role:$('urolesel').value}});UD.role=$('urolesel').value;$('urole').textContent=roleLabel(UD.role);umsg('Role updated.',true);loadTeam().catch(()=>{})}
+  catch(e){umsg(e.message);$('urolesel').value=UD.role==='admin'?'admin':'user'}
+};
+$('urn').onclick=()=>{$('urnin').value=UD.name;$('urnbox').style.display='';$('urnin').focus()};
+$('urnno').onclick=()=>{$('urnbox').style.display='none'};
+$('urnok').onclick=async()=>{
+  const n=$('urnin').value.trim();umsg('');
+  try{
+    if(!/^[A-Za-z0-9._-]{3,24}$/.test(n))throw new Error('Username: 3-24 letters, numbers, dot, dash or underscore.');
+    await rest('POST','rpc/set_username',{body:{p_user:UD.uid,p_name:n}});UD.name=n;$('uname').textContent=n;$('urnbox').style.display='none';umsg('Username changed.',true);loadTeam().catch(()=>{})
+  }catch(e){umsg(e.message)}
+};
+$('urs').onclick=async()=>{
+  umsg('');
+  try{
+    const email=await rpcAnon('email_for_username',{p_name:UD.name});if(!email)throw new Error('No email found for this user.');
+    const site=PLATFORM==='web'?location.origin+location.pathname:(CFG.siteUrl||'');
+    await authCall('recover'+(site?'?redirect_to='+encodeURIComponent(site):''),{body:{email}});umsg('Password reset link sent to '+email+'.',true)
+  }catch(e){umsg(e.message)}
+};
+$('udel').onclick=async()=>{
+  if(!confirm('Delete the account "'+UD.name+'" and ALL of their entries? This cannot be undone.'))return;
+  try{await rest('POST','rpc/delete_user',{body:{p_user:UD.uid}});UD=null;showOnly('v-team');await loadTeam()}catch(e){umsg(e.message)}
+};
+$('trows').onclick=ev=>{const a=ev.target.closest('.ulink');if(a&&a.dataset.uid)openUser(a.dataset.uid)};
+$('prows').onclick=ev=>{const a=ev.target.closest('.ulink');if(a&&a.dataset.uid)openUser(a.dataset.uid)};
+
 async function afterLogin(){
   const rows=await rest('GET','profiles?select=username,role&id=eq.'+encodeURIComponent(session.user.id));
   profile=rows[0]||{username:(session.user.email||'user').split('@')[0],role:'user'};
   ENTRIES=(await fetchAll(ownEntriesPath())).map(fromRow);
   const admin=isAdminRole(profile.role);
   $('whoName').textContent=profile.username;$('whoRole').textContent=profile.role==='super'?'super admin':'admin';$('whoRole').style.display=admin?'':'none';
-  $('teamTab').style.display=admin?'':'none';
+  $('teamTab').style.display=admin?'':'none';drawAccount();
   $('auth').classList.remove('on');document.body.classList.add('authed');
   banner('');last='';seen=null;draw(stateNow());ink();
   timers.forEach(clearInterval);timers=[setInterval(poll,3000),setInterval(refresh,60000)];
@@ -595,7 +730,7 @@ async function afterLogin(){
 async function signOut(expired){
   const tok=session&&session.access_token;
   if(tok&&!expired)authCall('logout',{token:tok}).catch(()=>{});
-  saveSession(null);profile=null;ENTRIES=[];TEAM=null;seen=null;last='';legacyList=[];
+  saveSession(null);profile=null;ENTRIES=[];TEAM=null;UD=null;['pw-cur','pw-new','pw-new2'].forEach(i=>$(i).value='');$('pwmsg').textContent='';seen=null;last='';legacyList=[];
   timers.forEach(clearInterval);timers=[];
   document.querySelector('.tab[data-v=today]').click();
   $('teamTab').style.display='none';$('imp').classList.remove('on');banner('');$('todayRows').innerHTML='';$('hist').innerHTML='';$('trows').innerHTML='';
