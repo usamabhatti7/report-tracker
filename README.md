@@ -31,7 +31,8 @@
 | 🎬 **Smooth animations** | Counting numbers, floating **+N** on add, slide-out on delete (respects "reduce motion") |
 | 🪟 **Windows app** | Proper installer + uninstaller, Start Menu / Desktop shortcuts, **auto-update** |
 | 🌐 **Web app** | Same screen in any browser or phone, installable and works offline |
-| 🔒 **Private** | No account, no tracking. Your entries stay on your device |
+| 👥 **Accounts & team** | Sign up / log in (Windows and web share one login). Everyone sees their own entries; an **admin** gets a **Team** tab with everyone's totals |
+| 🔒 **Private** | Row-level security in the database: users can never read each other's entries. No tracking |
 
 ## 🖼️ Screenshots
 
@@ -54,12 +55,28 @@
   </picture>
 </p>
 
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/login-dark.png">
+    <img src="assets/login-light.png" alt="Login" width="30%">
+  </picture>
+  &nbsp;
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/team-dark.png">
+    <img src="assets/team-light.png" alt="Admin Team tab" width="60%">
+  </picture>
+</p>
+
 <p align="center"><img src="assets/divider.svg" alt="" width="100%"></p>
+
+## 🔐 Accounts & shared database (one-time setup)
+
+Logins and data live in a free [Supabase](https://supabase.com) project that you own. Follow **[SETUP-BACKEND.md](SETUP-BACKEND.md)** (about 10 minutes), then paste the project URL and public key into `config.js`.
 
 ## 🚀 Get it
 
 ### 🪟 Windows app
-1. Download **`ReportTracker-Setup-v1.5.0.exe`** from the [latest release](../../releases/latest) and run it.
+1. Download **`ReportTracker-Setup-v1.6.0.exe`** from the [latest release](../../releases/latest) and run it.
 2. Follow the wizard. It installs for your user only (**no administrator rights**), adds shortcuts and registers in **Windows Settings → Apps**, so you can uninstall it like any other program.
 3. The app checks for new versions on startup and offers a one-click **Update now**.
 
@@ -68,13 +85,13 @@
 
 ### 🌐 Web app
 Open **<https://usamabhatti7.github.io/report-tracker/>** on desktop or phone.
-- Entries are saved in that browser on that device. Use **Backup / Restore** to move them elsewhere (it can also restore the Windows app's `tracker_data.json`).
+- Log in with the same account as the Windows app; entries are stored in the shared database. **Backup / Import** still work, and old local entries can be uploaded once after login.
 - Choose **Install as app** in Chrome or Edge to use it like a normal app, even offline.
 
 ### 📁 Where the Windows app saves things
 | What | Location |
 |---|---|
-| Entries | `%AppData%\UB Labs\Report Tracker\tracker_data.json` (kept on update, optionally removed on uninstall) |
+| Entries | In the shared database (needs internet). Older local `tracker_data.json` can be imported once after login |
 | Excel export | `Documents\Report Tracker\Tracking_User_Report.xlsx` |
 
 ## 🛠️ For developers
@@ -90,11 +107,11 @@ Open **<https://usamabhatti7.github.io/report-tracker/>** on desktop or phone.
 
 Both produce `ReportTracker.exe` and `ReportTracker-Setup-<version>.exe`. The version comes from the `VERSION` file.
 
-**Release**: push a tag such as `v1.5.0`; GitHub Actions builds both executables and attaches them to a GitHub Release.
+**Release**: push a tag such as `v1.6.0`; GitHub Actions builds both executables and attaches them to a GitHub Release.
 
 **Auto-update**: on startup the app asks GitHub for this repo's latest release and, if it is newer, offers to download and run its installer. Forking? Change `repoOwner` / `repoName` in `update.go`.
 
-**Web version**: the files in `docs/` are generated from `index.html` by `python3 build_web.py`; re-run it after changing `index.html` or `VERSION`.
+**Web version**: the files in `docs/` are generated, together with `index.html`, from `app.src.html` by `python3 build_ui.py`; edit `app.src.html`, never the generated files, and re-run it after changing it or `VERSION`.
 - *GitHub Pages*: **Settings → Pages → Deploy from a branch → `main` / `/docs`**.
 - *Netlify*: import the repo. `netlify.toml` already publishes `docs/`, and no build command is needed.
 
@@ -104,9 +121,11 @@ Both produce `ReportTracker.exe` and `ReportTracker-Setup-<version>.exe`. The ve
 |---|---|
 | `main.go` | Local server, data storage, Excel export |
 | `update.go` | Update check against GitHub Releases + one-click update |
-| `index.html` | The screen (embedded into the Windows app) |
+| `app.src.html` | The one source of the screen (Windows + web) |
+| `config.js` | Supabase URL + public key |
+| `supabase/setup.sql` | Database tables and security rules |
 | `installer/` | Setup wizard + uninstaller |
-| `docs/`, `build_web.py` | Web version and its generator |
+| `docs/`, `build_ui.py` | Web version and its generator |
 | `netlify.toml` | Netlify settings |
 | `assets/` | README banner, screenshots, demo |
 | `VERSION`, `icon.ico`, `logo.svg` | Version number and branding |
@@ -115,6 +134,7 @@ Both produce `ReportTracker.exe` and `ReportTracker-Setup-<version>.exe`. The ve
 
 ## 📝 Changelog
 
+- **v1.6.0**: Sign up / log in, shared Supabase database for Windows + web, admin **Team** tab with Excel export, one-time import of old local entries.
 - **v1.5.0**: README redesign with animated banner, demo and screenshots.
 - **v1.4.0**: `netlify.toml` so Netlify publishes the web version automatically.
 - **v1.3.0**: Web version (GitHub Pages): browser storage, Excel export, backup / restore, installable and offline.

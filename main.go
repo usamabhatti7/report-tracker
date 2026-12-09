@@ -30,8 +30,11 @@ var indexHTML []byte
 //go:embed logo.svg
 var logoSVG []byte
 
+//go:embed config.js
+var configJS []byte
+
 // Version of the app (shown in the UI).
-var Version = "v1.5.0" // overridden at build time via -ldflags "-X main.Version=..."
+var Version = "v1.6.0" // overridden at build time via -ldflags "-X main.Version=..."
 
 // Entry is one row, same as one row of the Excel sheet.
 type Entry struct {
@@ -288,6 +291,21 @@ func main() {
 	http.HandleFunc("/logo.svg", func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "image/svg+xml")
 		w.Write(logoSVG)
+	})
+
+	// Online-database settings (url + public key); see config.js / SETUP-BACKEND.md.
+	http.HandleFunc("/config.js", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "text/javascript; charset=utf-8")
+		w.Header().Set("Cache-Control", "no-cache")
+		w.Write(configJS)
+	})
+
+	// The window pings this while it is open so the app can quit when the window closes.
+	http.HandleFunc("/api/ping", func(w http.ResponseWriter, r *http.Request) {
+		mu.Lock()
+		lastPing, pinged = time.Now(), true
+		mu.Unlock()
+		w.Write([]byte("{}"))
 	})
 
 	http.HandleFunc("/api/version", func(w http.ResponseWriter, r *http.Request) {

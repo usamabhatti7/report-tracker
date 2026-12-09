@@ -1,6 +1,7 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><title>Report Tracker</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="icon" type="image/svg+xml" href="/logo.svg">
+<link rel="icon" type="image/svg+xml" href="logo.svg">
+
 <script>try{var t=localStorage.getItem('theme')||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');document.documentElement.dataset.theme=t}catch(e){document.documentElement.dataset.theme='light'}</script>
 <style>
 :root{--bg:#f3f5f9;--card:#fff;--ink:#16202e;--mute:#667487;--line:#e2e7ef;--acc:#4f46e5;--accInk:#fff;--bad:#c93b3b;--A:#2563eb;--B:#059669;--C:#ea580c;--shadow:0 1px 2px rgba(20,30,50,.05),0 6px 18px rgba(20,30,50,.06)}
@@ -52,6 +53,7 @@ td.x{width:40px;text-align:center}.del{padding:2px 9px;color:var(--mute);border-
 #banner{display:none;background:color-mix(in srgb,var(--bad) 14%,var(--card));border:1px solid var(--bad);color:var(--ink);border-radius:12px;padding:10px 14px;margin-bottom:14px;animation:fadeDown .3s both}
 #banner.on{display:block}
 .del.ask{color:#fff;background:var(--bad);border-color:var(--bad);animation:bump .3s}
+.btns2{display:flex;gap:8px;flex-wrap:wrap}
 .msg{margin-top:10px;color:var(--mute);font-size:13px;word-break:break-all}
 footer{text-align:center;color:var(--mute);font-size:12px;margin-top:22px}
 #upd{display:none;align-items:center;gap:12px;flex-wrap:wrap;background:color-mix(in srgb,var(--acc) 12%,var(--card));border:1px solid var(--acc);border-radius:14px;padding:12px 16px;margin-bottom:14px;box-shadow:var(--shadow)}
@@ -90,15 +92,45 @@ header .logo{transition:transform .3s}
 @keyframes bump{40%{transform:scale(1.3)}}
 @keyframes rowIn{from{opacity:0;transform:translateX(-18px);background:color-mix(in srgb,var(--acc) 18%,transparent)}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+body:not(.authed) .wrap{display:none}
+#who{display:none;align-items:center;gap:8px;font-size:13px;color:var(--mute);margin-right:4px}
+body.authed #who{display:flex}
+#whoName{font-weight:700;color:var(--ink);max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rolebadge{font-size:11px;font-weight:700;color:var(--accInk);background:var(--acc);border-radius:20px;padding:1px 8px}
+@media(max-width:560px){#who{flex-direction:column;align-items:flex-end;gap:0}}
+#auth{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:var(--bg);overflow:auto;padding:16px;z-index:100}
+#auth.on{display:flex}body.authed #auth{display:none!important}
+.blob{position:absolute;border-radius:50%;filter:blur(70px);opacity:.28;pointer-events:none}
+.blob.b1{width:340px;height:340px;background:var(--A);top:-80px;left:-60px;animation:blob 14s ease-in-out infinite}
+.blob.b2{width:300px;height:300px;background:var(--B);bottom:-90px;right:8%;animation:blob 17s ease-in-out -4s infinite}
+.blob.b3{width:260px;height:260px;background:var(--C);top:30%;right:-70px;animation:blob 12s ease-in-out -8s infinite}
+.acard{position:relative;width:100%;max-width:410px;background:var(--card);border:1px solid var(--line);border-radius:20px;box-shadow:0 18px 50px rgba(20,30,50,.22);padding:26px 26px 22px;animation:pop .6s cubic-bezier(.2,1.3,.4,1) both}
+.alogo{text-align:center;margin-bottom:14px}.alogo img{width:60px;height:60px;border-radius:16px;box-shadow:var(--shadow);animation:pop .8s cubic-bezier(.2,1.4,.4,1) both}
+.alogo h1{margin:10px 0 0;font-size:22px}.alogo small{color:var(--mute)}
+.aform{display:none;animation:slideIn2 .35s both}.aform label{margin-top:10px}
+.aform .wide{width:100%;margin-top:16px;padding:12px}
+.alinks{display:flex;justify-content:space-between;margin-top:14px;font-size:13px}.alinks a,.aback{color:var(--acc);font-weight:600;text-decoration:none;cursor:pointer}
+.amsg{min-height:20px;margin:6px 0 2px;font-size:13px;color:var(--bad);text-align:center}.amsg.ok{color:var(--ok,#059669)}
+.showpw{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--mute);margin-top:10px;cursor:pointer}.showpw input{width:auto}
+#theme2{position:absolute;top:14px;right:14px;width:40px;height:40px;padding:0;border-radius:50%;font-size:18px;z-index:2}
+#imp{display:none;align-items:center;gap:12px;flex-wrap:wrap;background:color-mix(in srgb,var(--acc) 12%,var(--card));border:1px solid var(--acc);border-radius:14px;padding:12px 16px;margin-bottom:14px}
+#imp.on{display:flex;animation:slideIn .5s both}#imp .txt{flex:1;min-width:200px}
+.sbar{display:flex;height:10px;border-radius:10px;overflow:hidden;background:var(--line)}.sbar i{display:block;height:100%;background:var(--c);transition:width .7s cubic-bezier(.2,.9,.3,1)}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+@keyframes blob{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(40px,-30px) scale(1.15)}}
+@keyframes slideIn2{from{opacity:0;transform:translateX(16px)}}
 </style></head><body><div class="wrap">
 <header>
- <img class="logo" src="/logo.svg" alt="Report Tracker logo">
+ <img class="logo" src="logo.svg" alt="Report Tracker logo">
  <div class="title"><h1>Report Tracker<span class="ver" id="ver"></span></h1><div class="date" id="date"></div></div>
+ <div id="who"><span id="whoName"></span><span class="rolebadge" id="whoRole" style="display:none"></span><button class="linkbtn" id="signout">Sign out</button></div>
  <button id="theme" title="Switch light / dark mode" aria-label="Switch light or dark mode"></button>
 </header>
 <div id="upd"><span class="dot"></span><div class="txt"><b id="updT"></b><div class="date" id="updS"></div></div><a id="updN" href="#" target="_blank" rel="noopener" style="display:none">What's new</a><button class="primary" id="updGo">Update now</button><button id="updLater">Later</button></div>
 <div id="banner" role="alert"></div>
-<div class="tabs"><button class="tab on" data-v="today">Today</button><button class="tab" data-v="hist">History</button><span class="ink" id="ink"></span></div>
+<div id="imp"><div class="txt"><b id="impT"></b><div class="date">Upload them to your account so they are saved online and available everywhere.</div></div><button class="primary" id="impGo">Upload</button><button id="impNo">Not now</button></div>
+<div class="tabs"><button class="tab on" data-v="today">Today</button><button class="tab" data-v="hist">History</button><button class="tab" data-v="team" id="teamTab" style="display:none">Team</button><span class="ink" id="ink"></span></div>
 
 <div class="view on" id="v-today">
 <div class="panel">
@@ -131,21 +163,85 @@ header .logo{transition:transform .3s}
  <div class="stat" style="--c:var(--B)"><small>B Range total</small><b id="aB">0</b></div>
  <div class="stat" style="--c:var(--C)"><small>C Range total</small><b id="aC">0</b></div>
 </div>
-<div class="bar"><div class="filter"><h3>History</h3><select id="flt"><option value="">All ranges</option><option value="A">A Range</option><option value="B">B Range</option><option value="C">C Range</option></select><span class="date" id="fsum"></span></div><button class="primary" id="exp">Save to Excel</button></div>
+<div class="bar"><div class="filter"><h3>History</h3><select id="flt"><option value="">All ranges</option><option value="A">A Range</option><option value="B">B Range</option><option value="C">C Range</option></select><span class="date" id="fsum"></span></div><div class="btns2"><button id="imbtn" title="Add entries from a backup file (.json)">Import</button><button id="bk" title="Download your entries as a backup file">Backup</button><button class="primary" id="exp">Save to Excel</button></div></div>
+<input type="file" id="file" accept=".json,application/json" style="display:none">
 <table><thead><tr><th>Date</th><th>Users Tracked</th><th>Range</th><th></th></tr></thead><tbody id="hist"></tbody></table>
 <div class="msg" id="msg"></div>
+<div class="msg">Your entries are stored in your account online, so you see the same data in the Windows app and in the web app after logging in.</div>
+</div>
+<div class="view" id="v-team">
+<div class="bar"><div class="filter"><h3>Team overview</h3><select id="tper"><option value="today">Today</option><option value="7">Last 7 days</option><option value="30">Last 30 days</option><option value="month">This month</option><option value="all">All time</option></select></div><div class="btns2"><button id="tref">Refresh</button><button class="primary" id="texp">Save team Excel</button></div></div>
+<div class="panel summary">
+ <div class="stat"><small>Team total</small><b id="tT">0</b></div>
+ <div class="stat" style="--c:var(--A)"><small>A Range</small><b id="tA">0</b></div>
+ <div class="stat" style="--c:var(--B)"><small>B Range</small><b id="tB">0</b></div>
+ <div class="stat" style="--c:var(--C)"><small>C Range</small><b id="tC">0</b></div>
+</div>
+<table><thead><tr><th>User</th><th class="num">A</th><th class="num">B</th><th class="num">C</th><th class="num">Total</th><th style="width:26%">Share</th></tr></thead><tbody id="trows"></tbody></table>
+<div class="msg" id="tmsg"></div>
 </div>
 <footer>Report Tracker <span id="ver2"></span> &middot; &copy; 2026 UB Labs &middot; Created by Usama Bhatti<div style="margin-top:6px"><span class="upstat" id="upStat"></span> <button class="linkbtn" id="upBtn">Check for updates</button></div></footer>
 </div>
 
+<div id="auth">
+ <div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div>
+ <button id="theme2" title="Switch light / dark mode" aria-label="Switch light or dark mode"></button>
+ <div class="acard">
+  <div class="alogo"><img src="logo.svg" alt=""><h1>Report Tracker</h1><small id="aver"></small></div>
+  <div class="amsg" id="amsg" role="alert"></div>
+
+  <form class="aform" id="a-login" novalidate>
+   <label>Email</label><input type="email" id="li-email" autocomplete="username" placeholder="you@example.com">
+   <label>Password</label><input type="password" id="li-pass" autocomplete="current-password">
+   <button class="primary wide" type="submit">Log in</button>
+   <div class="alinks"><a data-go="forgot">Forgot password?</a><a data-go="signup">Create an account</a></div>
+  </form>
+
+  <form class="aform" id="a-signup" novalidate>
+   <label>Username <span style="font-weight:400">(shown to your team)</span></label><input type="text" id="su-user" autocomplete="nickname" placeholder="e.g. usama" maxlength="24">
+   <label>Email</label><input type="email" id="su-email" autocomplete="email" placeholder="you@example.com">
+   <label>Password</label><input type="password" id="su-pass" autocomplete="new-password" placeholder="at least 8 characters">
+   <label>Confirm password</label><input type="password" id="su-pass2" autocomplete="new-password">
+   <button class="primary wide" type="submit">Create account</button>
+   <div class="alinks"><a data-go="login">I already have an account</a></div>
+  </form>
+
+  <form class="aform" id="a-forgot" novalidate>
+   <p style="margin:0 0 4px;color:var(--mute);font-size:13px">Enter your email and we will send you a link to choose a new password.</p>
+   <label>Email</label><input type="email" id="fg-email" autocomplete="username" placeholder="you@example.com">
+   <button class="primary wide" type="submit">Send reset link</button>
+   <div class="alinks"><a data-go="login">Back to log in</a></div>
+  </form>
+
+  <form class="aform" id="a-reset" novalidate>
+   <label>New password</label><input type="password" id="rs-pass" autocomplete="new-password" placeholder="at least 8 characters">
+   <label>Confirm new password</label><input type="password" id="rs-pass2" autocomplete="new-password">
+   <button class="primary wide" type="submit">Set new password</button>
+  </form>
+
+  <div class="aform" id="a-nocfg">
+   <p style="margin:0 0 8px"><b>The online database is not set up yet.</b></p>
+   <p style="margin:0;color:var(--mute);font-size:13px">Follow <b>SETUP-BACKEND.md</b> in the project: create a free Supabase project, run <code>supabase/setup.sql</code>, then put your project URL and key into <code>config.js</code>.</p>
+  </div>
+
+  <label class="showpw" id="showpwRow"><input type="checkbox" id="showpw"> Show password</label>
+ </div>
+</div>
+
+<script src="config.js"></script>
 <script>
-const $=id=>document.getElementById(id), safe=(f)=>{try{return f()}catch(e){}};
-let todayStr='',S=null,last='',seen=null;
+const $=id=>document.getElementById(id), safe=f=>{try{return f()}catch(e){}};
+const PLATFORM='desktop';
+const VERSION='v1.6.0';
+let todayStr='',S=null,last='',seen=null,session=null,profile=null,ENTRIES=[],TEAM=null,timers=[],recoveryToken=null;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const todayStr0=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 
 /* ---- theme ---- */
-function setTheme(t){document.documentElement.dataset.theme=t;safe(()=>localStorage.setItem('theme',t));$('theme').textContent=t==='dark'?'☀️':'🌙'}
+function setTheme(t){document.documentElement.dataset.theme=t;safe(()=>localStorage.setItem('theme',t));$('theme').textContent=$('theme2').textContent=t==='dark'?'☀️':'🌙'}
 setTheme(document.documentElement.dataset.theme);
-$('theme').onclick=()=>{const b=$('theme');b.classList.add('flip');setTimeout(()=>b.classList.remove('flip'),520);setTheme(document.documentElement.dataset.theme==='dark'?'light':'dark')};
+const flipTheme=b=>{b.classList.add('flip');setTimeout(()=>b.classList.remove('flip'),520);setTheme(document.documentElement.dataset.theme==='dark'?'light':'dark')};
+$('theme').onclick=()=>flipTheme($('theme'));$('theme2').onclick=()=>flipTheme($('theme2'));
 
 /* ---- animated numbers ---- */
 function num(el,to){
@@ -156,24 +252,111 @@ function num(el,to){
 }
 
 /* ---- tabs with sliding underline ---- */
-function ink(){const b=document.querySelector('.tab.on');$('ink').style.left=b.offsetLeft+'px';$('ink').style.width=b.offsetWidth+'px'}
+function ink(){const b=document.querySelector('.tab.on');if(!b)return;$('ink').style.left=b.offsetLeft+'px';$('ink').style.width=b.offsetWidth+'px'}
+function stag(tb){if(!tb)return;tb.classList.remove('stag');void tb.offsetWidth;tb.classList.add('stag');clearTimeout(tb._t);tb._t=setTimeout(()=>tb.classList.remove('stag'),1200)}
 document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{
   document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x===b));
   document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id==='v-'+b.dataset.v));ink();
   stag(document.querySelector('.view.on tbody'));
+  if(b.dataset.v==='team')loadTeam();
 });
 addEventListener('resize',ink);
-
-/* ---- data ---- */
-function stag(tb){if(!tb)return;tb.classList.remove('stag');void tb.offsetWidth;tb.classList.add('stag');clearTimeout(tb._t);tb._t=setTimeout(()=>tb.classList.remove('stag'),1200)}
 const banner=m=>{$('banner').textContent=m||'';$('banner').classList.toggle('on',!!m)};
-async function api(p,body){
-  let r;
-  try{r=await fetch(p,body?{method:'POST',body:JSON.stringify(body)}:undefined)}
-  catch(e){throw new Error('Cannot reach the app. Please close this window and open Report Tracker again.')}
-  if(!r.ok) throw new Error((await r.text()).trim()||('Error '+r.status));
-  return r.json();
+
+/* =====================================================================
+   Online account + database (Supabase REST; no extra libraries)
+   ===================================================================== */
+const CFG=window.RT_CONFIG||{};
+const SB=String(CFG.url||'').replace(/\/+$/,''),AK=String(CFG.anonKey||'');
+const CONFIGURED=(/^https:\/\/[^\s\/]+\.[^\s\/]+/.test(SB)||/^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?/.test(SB))&&AK.length>20;
+const SKEY='rt.session.v1';
+const NET_ERR='Cannot reach the server. Check your internet connection.';
+const saveSession=s=>{session=s;safe(()=>s?localStorage.setItem(SKEY,JSON.stringify(s)):localStorage.removeItem(SKEY))};
+const toSession=j=>({access_token:j.access_token,refresh_token:j.refresh_token,expires_at:j.expires_at||Math.floor(Date.now()/1000)+(j.expires_in||3600),user:{id:j.user.id,email:j.user.email}});
+function friendly(m,st){
+  m=String(m||'');
+  if(/invalid login credentials/i.test(m))return 'Wrong email or password.';
+  if(/email not confirmed/i.test(m))return 'Please confirm your email first (check your inbox), then log in.';
+  if(/already registered|already been registered/i.test(m))return 'An account with this email already exists. Log in instead.';
+  if(/password should be at least|weak password/i.test(m))return 'Password is too weak (use at least 8 characters).';
+  if(/rate limit|too many/i.test(m)||st===429)return 'Too many attempts. Please wait a minute and try again.';
+  if(/invalid.*email|email.*invalid|unable to validate email/i.test(m))return 'That email address is not accepted.';
+  if(/signups? (not allowed|are disabled)|signup is disabled/i.test(m))return 'New sign-ups are turned off on the server.';
+  if(/database error saving new user/i.test(m))return 'Could not create the account. The username may already be taken - try another.';
+  if(/could not find the (function|table)|does not exist|PGRST20[25]/i.test(m))return 'The database is not set up yet (run supabase/setup.sql).';
+  return m||('Server error ('+st+')');
 }
+async function authCall(path,{method='POST',body,token}={}){
+  let r;
+  try{r=await fetch(SB+'/auth/v1/'+path,{method,headers:{apikey:AK,'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{})},body:body?JSON.stringify(body):undefined})}
+  catch(e){throw new Error(NET_ERR)}
+  let j=null;try{j=await r.json()}catch(e){}
+  if(!r.ok)throw new Error(friendly(j&&(j.msg||j.error_description||j.message||j.error),r.status));
+  return j;
+}
+let refreshing=null;
+function ensureFresh(){
+  if(!session)return Promise.reject(new Error('Please log in.'));
+  if(session.expires_at-Math.floor(Date.now()/1000)>60)return Promise.resolve();
+  if(!refreshing)refreshing=(async()=>{
+    try{saveSession(toSession(await authCall('token?grant_type=refresh_token',{body:{refresh_token:session.refresh_token}})))}
+    catch(e){if(e.message===NET_ERR)throw e;await signOut(true);throw new Error('Your session expired. Please log in again.')}
+    finally{refreshing=null}})();
+  return refreshing;
+}
+async function rest(method,path,{body,prefer}={}){
+  await ensureFresh();
+  let r;
+  try{r=await fetch(SB+'/rest/v1/'+path,{method,headers:{apikey:AK,Authorization:'Bearer '+session.access_token,'Content-Type':'application/json',...(prefer?{Prefer:prefer}:{})},body:body!==undefined?JSON.stringify(body):undefined})}
+  catch(e){throw new Error(NET_ERR)}
+  if(r.status===401){await signOut(true);throw new Error('Your session expired. Please log in again.')}
+  let j=null;try{j=await r.json()}catch(e){}
+  if(!r.ok)throw new Error(friendly(j&&(j.message||j.hint||j.error),r.status)+(j&&j.code&&/^PGRST20[25]$/.test(j.code)?'':''));
+  return j;
+}
+async function fetchAll(path){const out=[];for(let off=0;;off+=1000){const page=await rest('GET',path+(path.includes('?')?'&':'?')+'limit=1000&offset='+off);out.push(...page);if(page.length<1000)break}return out}
+async function rpcAnon(fn,args){
+  let r;try{r=await fetch(SB+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:AK,'Content-Type':'application/json'},body:JSON.stringify(args)})}catch(e){throw new Error(NET_ERR)}
+  let j=null;try{j=await r.json()}catch(e){}
+  if(!r.ok)throw new Error(friendly(j&&(j.message||j.hint),r.status));return j;
+}
+const fromRow=r=>({id:r.id,date:r.entry_date,range:r.range_code,count:r.users_tracked});
+const validEntry=e=>e&&/^\d{4}-\d{2}-\d{2}$/.test(e.date)&&['A','B','C'].includes(e.range)&&Number.isInteger(e.count)&&e.count>0&&e.count<=100000;
+
+/* ---- the user's own state, derived from the cached entries ---- */
+function stateNow(){
+  const t=todayStr0(),counts={A:0,B:0,C:0},totals={A:0,B:0,C:0};
+  ENTRIES.forEach(e=>{totals[e.range]+=e.count;if(e.date===t)counts[e.range]+=e.count});
+  const history=ENTRIES.slice().sort((x,y)=>x.date<y.date?1:x.date>y.date?-1:y.id-x.id);
+  return {today:t,counts,totals,history,version:VERSION};
+}
+async function api(p,body){
+  if(p==='/api/state')return stateNow();
+  if(p==='/api/add'){
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(body.date)||isNaN(Date.parse(body.date)))throw new Error('Invalid date');
+    if(!['A','B','C'].includes(body.range))throw new Error('Pick A, B or C range');
+    if(!Number.isInteger(body.count)||body.count<1||body.count>100000)throw new Error('Enter a number of users (1 or more)');
+    const rows=await rest('POST','entries?select=id,entry_date,range_code,users_tracked',{body:{entry_date:body.date,range_code:body.range,users_tracked:body.count},prefer:'return=representation'});
+    ENTRIES.push(fromRow(rows[0]));return stateNow();
+  }
+  if(p==='/api/delete'){
+    const rows=await rest('DELETE','entries?id=eq.'+encodeURIComponent(body.id)+'&select=id',{prefer:'return=representation'});
+    if(!rows||!rows.length)throw new Error('That entry no longer exists');
+    ENTRIES=ENTRIES.filter(e=>e.id!==body.id);return stateNow();
+  }
+  throw new Error('Unknown action');
+}
+/* an admin's login can READ every row, so the personal views must ask for their own rows explicitly */
+const ownEntriesPath=()=>'entries?select=id,entry_date,range_code,users_tracked&user_id=eq.'+encodeURIComponent(session.user.id)+'&order=id.asc';
+let refreshingData=false;
+async function refresh(){
+  if(!session||!profile||refreshingData)return;refreshingData=true;
+  try{ENTRIES=(await fetchAll(ownEntriesPath())).map(fromRow);draw(stateNow());banner('')}
+  catch(e){banner(e.message)}finally{refreshingData=false}
+}
+const poll=()=>{if(session&&profile)safe(()=>draw(stateNow()))};
+
+/* ---- screens ---- */
 const row=(e,t,i=0)=>`<tr data-id="${e.id}" style="--i:${Math.min(i,14)}" class="${e.date==t?'t':''}${seen&&!seen.has(e.id)?' new':''}"><td>${e.date.split('-').reverse().join('-')}</td><td>${String(e.count).padStart(2,'0')} Users Tracked</td><td><span class="badge" style="--c:var(--${e.range})">${e.range} Range</span></td><td class="x"><button class="del" title="Delete this row" onclick="del(this,${e.id})">✕</button></td></tr>`;
 function rangeColor(){$('r').style.setProperty('--rc','var(--'+$('r').value+')')}
 $('r').onchange=rangeColor;rangeColor();
@@ -199,8 +382,8 @@ $('flt').onchange=()=>{last='';S&&draw(S)};
 $('f').onsubmit=async ev=>{
   ev.preventDefault();$('err').textContent='';
   const rg=$('r').value,n=parseInt($('c').value,10);
-  try{draw(await api('/api/add',{date:$('d').value,range:rg,count:n}));floatN(rg,n);const ab=document.querySelector('form button.primary');ab.classList.remove('okp');void ab.offsetWidth;ab.classList.add('okp');$('c').value='';$('c').focus()}
-  catch(e){$('f').classList.remove('shake');void $('f').offsetWidth;$('f').classList.add('shake');$('err').textContent=e.message;banner(e.message.startsWith('Cannot reach')?e.message:'')}
+  try{draw(await api('/api/add',{date:$('d').value,range:rg,count:n}));floatN(rg,n);const ab=document.querySelector('form#f button.primary');ab.classList.remove('okp');void ab.offsetWidth;ab.classList.add('okp');$('c').value='';$('c').focus()}
+  catch(e){$('f').classList.remove('shake');void $('f').offsetWidth;$('f').classList.add('shake');$('err').textContent=e.message}
 };
 function floatN(rg,n){
   const el=$('n'+rg).getBoundingClientRect(),p=document.createElement('div');
@@ -209,18 +392,226 @@ function floatN(rg,n){
 let askTimer;
 async function del(btn,id){
   if(!btn.classList.contains('ask')){
-    document.querySelectorAll('.del.ask').forEach(x=>{x.classList.remove('ask');x.textContent='\u2715'});
+    document.querySelectorAll('.del.ask').forEach(x=>{x.classList.remove('ask');x.textContent='✕'});
     btn.classList.add('ask');btn.textContent='Delete?';clearTimeout(askTimer);
-    askTimer=setTimeout(()=>{btn.classList.remove('ask');btn.textContent='\u2715'},3000);return;
+    askTimer=setTimeout(()=>{btn.classList.remove('ask');btn.textContent='✕'},3000);return;
   }
   try{banner('');
     document.querySelectorAll('tr[data-id="'+id+'"]').forEach(r=>r.classList.add('out'));
     const s=await api('/api/delete',{id});await new Promise(r=>setTimeout(r,330));draw(s)}
-  catch(e){banner(e.message);document.querySelectorAll('tr.out').forEach(r=>r.classList.remove('out'));poll()}
+  catch(e){banner(e.message);document.querySelectorAll('tr.out').forEach(r=>r.classList.remove('out'));refresh()}
 }
-$('exp').onclick=async()=>{try{const r=await api('/api/export');$('msg').textContent=r.error||('Saved: '+r.path)}catch(e){banner(e.message)}};
-const poll=async()=>{try{draw(await api('/api/state'));banner('')}catch(e){banner(e.message)}};
-/* ---- updates ---- */
+
+/* ---- Excel export (built in the browser) ---- */
+function crc32(b){let t=crc32.t;if(!t){t=crc32.t=[];for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}}
+  let r=-1;for(let i=0;i<b.length;i++)r=t[(r^b[i])&255]^(r>>>8);return(r^-1)>>>0}
+function zipStore(files){
+  const enc=new TextEncoder(),parts=[],cen=[];let off=0;
+  const u16=v=>[v&255,(v>>8)&255],u32=v=>[v&255,(v>>8)&255,(v>>16)&255,(v>>>24)&255];
+  for(const [name,txt] of files){
+    const nb=enc.encode(name),d=enc.encode(txt),crc=crc32(d);
+    const lh=new Uint8Array([0x50,0x4b,3,4,...u16(20),...u16(0x0800),...u16(0),...u16(0),...u16(0x21),...u32(crc),...u32(d.length),...u32(d.length),...u16(nb.length),...u16(0)]);
+    parts.push(lh,nb,d);
+    cen.push(new Uint8Array([0x50,0x4b,1,2,...u16(20),...u16(20),...u16(0x0800),...u16(0),...u16(0),...u16(0x21),...u32(crc),...u32(d.length),...u32(d.length),...u16(nb.length),...u16(0),...u16(0),...u16(0),...u16(0),...u32(0),...u32(off)]),nb);
+    off+=lh.length+nb.length+d.length;
+  }
+  const size=cen.reduce((a,x)=>a+x.length,0);
+  const end=new Uint8Array([0x50,0x4b,5,6,0,0,0,0,...u16(files.length),...u16(files.length),...u32(size),...u32(off),0,0]);
+  return new Blob([...parts,...cen,end],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+}
+/* rows: [{date,range,count,user?}]; the User column is added when rows carry a user (team export) */
+function buildXlsx(rows,withUser){
+  const X=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  rows=rows.map((e,i)=>({...e,i})).sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:a.i-b.i);
+  const cols=withUser?'<col min="1" max="1" width="12" customWidth="1"/><col min="2" max="2" width="20" customWidth="1"/><col min="3" max="3" width="12" customWidth="1"/><col min="4" max="4" width="18" customWidth="1"/>':'<col min="1" max="1" width="12" customWidth="1"/><col min="2" max="2" width="20" customWidth="1"/><col min="3" max="3" width="12" customWidth="1"/>';
+  const hc=(c,t)=>`<c r="${c}1" t="inlineStr" s="1"><is><t>${t}</t></is></c>`;
+  let sh='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><cols>'+cols+'</cols><sheetData><row r="1">'+hc('A','Date')+hc('B','Users Tracked')+hc('C','Range')+(withUser?hc('D','User'):'')+'</row>';
+  rows.forEach((e,i)=>{const r=i+2,[y,m,d]=e.date.split('-').map(Number),serial=Math.round((Date.UTC(y,m-1,d)-Date.UTC(1899,11,30))/864e5);
+    sh+=`<row r="${r}"><c r="A${r}" s="2"><v>${serial}</v></c><c r="B${r}" t="inlineStr"><is><t>${X(String(e.count).padStart(2,'0')+' Users Tracked')}</t></is></c><c r="C${r}" t="inlineStr"><is><t>${X(e.range)} Range</t></is></c>`+(withUser?`<c r="D${r}" t="inlineStr"><is><t>${X(e.user||'')}</t></is></c>`:'')+'</row>'});
+  sh+='</sheetData></worksheet>';
+  const H='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
+  return zipStore([
+   ['[Content_Types].xml',H+'<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>'],
+   ['_rels/.rels',H+'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>'],
+   ['xl/workbook.xml',H+'<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="Sheet1" sheetId="1" r:id="rId1"/></sheets></workbook>'],
+   ['xl/_rels/workbook.xml.rels',H+'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>'],
+   ['xl/styles.xml',H+'<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="14"/><name val="Calibri"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="3"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/><xf numFmtId="14" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/></cellXfs></styleSheet>'],
+   ['xl/worksheets/sheet1.xml',sh]]);
+}
+function download(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
+$('exp').onclick=()=>{try{download(buildXlsx(ENTRIES.map(e=>({date:e.date,range:e.range,count:e.count}))),'Tracking_User_Report.xlsx');$('msg').textContent='Excel file downloaded: Tracking_User_Report.xlsx'}catch(e){banner(e.message)}};
+
+/* ---- backup / import (JSON) ---- */
+$('bk').onclick=()=>{download(new Blob([JSON.stringify({app:'report-tracker',version:VERSION,exported:new Date().toISOString(),user:profile&&profile.username,entries:ENTRIES.map(e=>({date:e.date,range:e.range,count:e.count}))},null,1)],{type:'application/json'}),'report-tracker-backup-'+todayStr0()+'.json');$('msg').textContent='Backup downloaded.'};
+async function uploadEntries(list){
+  for(let i=0;i<list.length;i+=500)await rest('POST','entries',{body:list.slice(i,i+500).map(e=>({entry_date:e.date,range_code:e.range,users_tracked:e.count})),prefer:'return=minimal'});
+}
+$('imbtn').onclick=()=>$('file').click();
+$('file').onchange=async()=>{
+  const f=$('file').files[0];$('file').value='';if(!f)return;
+  try{
+    let j;try{j=JSON.parse(await f.text())}catch(_){throw new Error('this is not a Report Tracker backup (.json) file')}
+    const arr=Array.isArray(j)?j:j.entries;if(!Array.isArray(arr))throw new Error('this is not a Report Tracker backup');
+    const ok=arr.filter(validEntry);if(!ok.length)throw new Error('no valid entries found');
+    if(!confirm('Add '+ok.length+' entries from this file to your account?'))return;
+    await uploadEntries(ok);await refresh();$('msg').textContent='Imported '+ok.length+' entries.';
+  }catch(e){$('msg').textContent='Could not import: '+e.message}
+};
+
+/* ---- entries from before accounts existed (this device) ---- */
+let legacyList=[];
+async function legacyEntries(){
+  let list=[];
+  try{const s=await sapi('/api/state');list=s.history||[]}catch(e){}
+  
+  return list.filter(validEntry);
+}
+async function checkLegacy(){
+  const flag='rt.imported.'+session.user.id;if(safe(()=>localStorage.getItem(flag)))return;
+  legacyList=await legacyEntries();if(!legacyList.length)return;
+  $('impT').textContent='You have '+legacyList.length+' entries saved on this device from before accounts.';$('imp').classList.add('on');
+}
+$('impNo').onclick=()=>{safe(()=>localStorage.setItem('rt.imported.'+session.user.id,'1'));$('imp').classList.remove('on')};
+$('impGo').onclick=async()=>{
+  const b=$('impGo');b.disabled=true;b.textContent='Uploading…';
+  try{await uploadEntries(legacyList);safe(()=>localStorage.setItem('rt.imported.'+session.user.id,'1'));
+    
+    $('imp').classList.remove('on');await refresh();banner('')}
+  catch(e){banner(e.message)}finally{b.disabled=false;b.textContent='Upload'}
+};
+
+/* ---- team overview (admins only) ---- */
+async function loadTeam(){
+  if(!profile||profile.role!=='admin')return;
+  $('tmsg').textContent='Loading…';
+  try{
+    const [es,ps]=await Promise.all([fetchAll('entries?select=user_id,entry_date,range_code,users_tracked&order=id.asc'),fetchAll('profiles?select=id,username,role&order=username.asc')]);
+    TEAM={es,ps};drawTeam();$('tmsg').textContent='';
+  }catch(e){$('tmsg').textContent=e.message}
+}
+function inPeriod(d){
+  const per=$('tper').value,t=todayStr0();if(per==='all')return true;if(per==='today')return d===t;
+  if(per==='month')return d.slice(0,7)===t.slice(0,7);
+  const n=+per-1,c=new Date();c.setDate(c.getDate()-n);
+  const cut=c.getFullYear()+'-'+String(c.getMonth()+1).padStart(2,'0')+'-'+String(c.getDate()).padStart(2,'0');return d>=cut&&d<=t;
+}
+function drawTeam(){
+  if(!TEAM)return;
+  const agg=new Map(TEAM.ps.map(p=>[p.id,{name:p.username,A:0,B:0,C:0}])),tot={A:0,B:0,C:0};
+  TEAM.es.forEach(e=>{if(!inPeriod(e.entry_date))return;const u=agg.get(e.user_id)||agg.set(e.user_id,{name:'(unknown)',A:0,B:0,C:0}).get(e.user_id);u[e.range_code]+=e.users_tracked;tot[e.range_code]+=e.users_tracked});
+  num($('tA'),tot.A);num($('tB'),tot.B);num($('tC'),tot.C);num($('tT'),tot.A+tot.B+tot.C);
+  const users=[...agg.values()].map(u=>({...u,T:u.A+u.B+u.C})).sort((a,b)=>b.T-a.T||a.name.localeCompare(b.name));
+  const mx=Math.max(1,...users.map(u=>u.T));
+  $('trows').innerHTML=users.map((u,i)=>`<tr style="--i:${Math.min(i,14)}"><td><b>${esc(u.name)}</b></td><td class="num">${u.A}</td><td class="num">${u.B}</td><td class="num">${u.C}</td><td class="num"><b>${u.T}</b></td><td><div class="sbar" style="width:${u.T*100/mx}%;min-width:${u.T?6:0}px"><i style="--c:var(--A);width:${u.T?u.A*100/u.T:0}%"></i><i style="--c:var(--B);width:${u.T?u.B*100/u.T:0}%"></i><i style="--c:var(--C);width:${u.T?u.C*100/u.T:0}%"></i></div></td></tr>`).join('')||'<tr><td colspan=6>No users yet.</td></tr>';
+  stag($('trows'));
+}
+$('tper').onchange=drawTeam;$('tref').onclick=loadTeam;
+$('texp').onclick=()=>{
+  if(!TEAM)return;const names=new Map(TEAM.ps.map(p=>[p.id,p.username]));
+  try{download(buildXlsx(TEAM.es.filter(e=>inPeriod(e.entry_date)).map(e=>({date:e.entry_date,range:e.range_code,count:e.users_tracked,user:names.get(e.user_id)||''})),true),'Team_Report_'+todayStr0()+'.xlsx');$('tmsg').textContent='Team Excel file downloaded.'}
+  catch(e){banner(e.message)}
+};
+
+/* =====================================================================
+   Login / sign-up / password reset
+   ===================================================================== */
+const VIEWS=['login','signup','forgot','reset','nocfg'];
+function showAuth(view,msg,ok){
+  $('auth').classList.add('on');document.body.classList.remove('authed');
+  VIEWS.forEach(v=>{const f=$('a-'+v);f.style.display=v===view?'block':'none';if(v===view){f.style.animation='none';void f.offsetWidth;f.style.animation=''}});
+  $('amsg').textContent=msg||'';$('amsg').className='amsg'+(ok?' ok':'');
+  $('showpwRow').style.display=(view==='nocfg'||view==='forgot')?'none':'flex';
+  const first=$('a-'+view).querySelector('input');if(first)setTimeout(()=>first.focus(),50);
+}
+document.querySelectorAll('[data-go]').forEach(a=>a.onclick=ev=>{ev.preventDefault();showAuth(a.dataset.go)});
+$('showpw').onchange=()=>document.querySelectorAll('#auth input[autocomplete$="password"],#auth #su-pass,#auth #su-pass2,#auth #rs-pass,#auth #rs-pass2,#auth #li-pass').forEach(i=>i.type=$('showpw').checked?'text':'password');
+async function busy(form,fn){
+  const b=form.querySelector('button[type=submit]'),t=b.textContent;b.disabled=true;b.textContent='Please wait…';$('amsg').textContent='';
+  try{await fn()}catch(e){$('amsg').className='amsg';$('amsg').textContent=e.message}finally{b.disabled=false;b.textContent=t}
+}
+const emailOk=s=>/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s);
+$('a-login').onsubmit=ev=>{ev.preventDefault();busy($('a-login'),async()=>{
+  const email=$('li-email').value.trim(),password=$('li-pass').value;
+  if(!emailOk(email))throw new Error('Enter your email address.');if(!password)throw new Error('Enter your password.');
+  saveSession(toSession(await authCall('token?grant_type=password',{body:{email,password}})));
+  try{await afterLogin()}catch(e){saveSession(null);throw e}
+  $('li-pass').value='';
+})};
+$('a-signup').onsubmit=ev=>{ev.preventDefault();busy($('a-signup'),async()=>{
+  const username=$('su-user').value.trim(),email=$('su-email').value.trim(),password=$('su-pass').value;
+  if(!/^[A-Za-z0-9._-]{3,24}$/.test(username))throw new Error('Username: 3-24 letters, numbers, dot, dash or underscore.');
+  if(!emailOk(email))throw new Error('Enter a valid email address.');
+  if(password.length<8)throw new Error('Password must be at least 8 characters.');
+  if(password!==$('su-pass2').value)throw new Error('The two passwords do not match.');
+  if(await rpcAnon('username_available',{p_name:username})===false)throw new Error('That username is taken. Try another.');
+  const j=await authCall('signup',{body:{email,password,data:{username}}});
+  if(j&&j.access_token){saveSession(toSession(j));try{await afterLogin()}catch(e){saveSession(null);throw e}return}
+  $('li-email').value=email;showAuth('login','Account created. Check your email to confirm it, then log in.',true);
+})};
+$('a-forgot').onsubmit=ev=>{ev.preventDefault();busy($('a-forgot'),async()=>{
+  const email=$('fg-email').value.trim();if(!emailOk(email))throw new Error('Enter your email address.');
+  const site=PLATFORM==='web'?location.origin+location.pathname:(CFG.siteUrl||'');
+  await authCall('recover'+(site?'?redirect_to='+encodeURIComponent(site):''),{body:{email}});
+  $('li-email').value=email;showAuth('login','If that email has an account, a reset link is on its way.',true);
+})};
+$('a-reset').onsubmit=ev=>{ev.preventDefault();busy($('a-reset'),async()=>{
+  const p=$('rs-pass').value;if(p.length<8)throw new Error('Password must be at least 8 characters.');if(p!==$('rs-pass2').value)throw new Error('The two passwords do not match.');
+  await authCall('user',{method:'PUT',body:{password:p},token:recoveryToken});recoveryToken=null;
+  showAuth('login','Password updated. Log in with your new password.',true);
+})};
+$('signout').onclick=()=>signOut(false);
+
+async function afterLogin(){
+  const rows=await rest('GET','profiles?select=username,role&id=eq.'+encodeURIComponent(session.user.id));
+  profile=rows[0]||{username:(session.user.email||'user').split('@')[0],role:'user'};
+  ENTRIES=(await fetchAll(ownEntriesPath())).map(fromRow);
+  const admin=profile.role==='admin';
+  $('whoName').textContent=profile.username;$('whoRole').textContent='admin';$('whoRole').style.display=admin?'':'none';
+  $('teamTab').style.display=admin?'':'none';
+  $('auth').classList.remove('on');document.body.classList.add('authed');
+  banner('');last='';seen=null;draw(stateNow());ink();
+  timers.forEach(clearInterval);timers=[setInterval(poll,3000),setInterval(refresh,60000)];
+  checkLegacy().catch(()=>{});
+}
+async function signOut(expired){
+  const tok=session&&session.access_token;
+  if(tok&&!expired)authCall('logout',{token:tok}).catch(()=>{});
+  saveSession(null);profile=null;ENTRIES=[];TEAM=null;seen=null;last='';legacyList=[];
+  timers.forEach(clearInterval);timers=[];
+  document.querySelector('.tab[data-v=today]').click();
+  $('teamTab').style.display='none';$('imp').classList.remove('on');banner('');$('todayRows').innerHTML='';$('hist').innerHTML='';$('trows').innerHTML='';
+  ['li-pass','su-pass','su-pass2','rs-pass','rs-pass2'].forEach(i=>$(i).value='');
+  showAuth('login',expired===true?'Your session expired. Please log in again.':'');
+}
+/* password-reset link from the email: opens the "set new password" form (also when pasted into an open tab) */
+async function checkRecovery(){
+  const h=new URLSearchParams(location.hash.slice(1));
+  if(h.get('type')!=='recovery'||!h.get('access_token'))return false;
+  recoveryToken=h.get('access_token');history.replaceState(null,'',location.pathname+location.search);
+  if(profile)await signOut(false);
+  showAuth('reset');return true;
+}
+addEventListener('hashchange',checkRecovery);
+async function init(){
+  $('aver').textContent=VERSION;
+  if(!CONFIGURED){showAuth('nocfg');return}
+  if(await checkRecovery())return;
+  safe(()=>{session=JSON.parse(localStorage.getItem(SKEY))});
+  if(session&&session.refresh_token){
+    try{await ensureFresh();await afterLogin();return}
+    catch(e){if(e.message===NET_ERR){showAuth('login',e.message);return}}
+  }
+  showAuth('login');
+}
+
+
+/* ---- Windows app only: talks to the local app (update check, heartbeat) ---- */
+async function sapi(p,body){
+  let r;try{r=await fetch(p,body?{method:'POST',body:JSON.stringify(body)}:undefined)}
+  catch(e){throw new Error('Cannot reach the app. Please close this window and open Report Tracker again.')}
+  if(!r.ok)throw new Error((await r.text()).trim()||('Error '+r.status));
+  return r.json();
+}
 let upInfo=null;
 function showUpd(u,manual){
   upInfo=u;const st=$('upStat');st.style.animation='none';void st.offsetWidth;st.style.animation='';
@@ -228,12 +619,12 @@ function showUpd(u,manual){
     $('updT').textContent='Update available: '+u.latest;$('updS').textContent='You have '+u.current+'. Updating keeps all your data.';
     if(u.url){$('updN').href=u.url;$('updN').style.display=''}
     $('updGo').textContent=u.hasInstaller?'Update now':'Open download page';$('upd').classList.add('on');st.textContent='Update available ('+u.latest+')';
-  }else if(u.error){st.textContent=manual?"Couldn't check for updates \u2014 "+u.error:''}
-  else st.textContent='You\u2019re up to date \u2713';
+  }else if(u.error){st.textContent=manual?"Couldn't check for updates — "+u.error:''}
+  else st.textContent='You’re up to date ✓';
 }
 async function checkUpd(manual){
-  const b=$('upBtn');b.disabled=true;if(manual)$('upStat').textContent='Checking for updates\u2026';
-  try{showUpd(await api('/api/update'+(manual?'?force=1':'')),manual)}catch(e){if(manual)$('upStat').textContent=e.message}
+  const b=$('upBtn');b.disabled=true;if(manual)$('upStat').textContent='Checking for updates…';
+  try{showUpd(await sapi('/api/update'+(manual?'?force=1':'')),manual)}catch(e){if(manual)$('upStat').textContent=e.message}
   b.disabled=false;
 }
 $('upBtn').onclick=()=>checkUpd(true);
@@ -241,12 +632,17 @@ $('updLater').onclick=()=>$('upd').classList.remove('on');
 $('updGo').onclick=async()=>{
   const b=$('updGo');
   if(upInfo&&!upInfo.hasInstaller){if(upInfo.url)window.open(upInfo.url,'_blank');return}
-  b.disabled=true;b.classList.add('spin');b.textContent='Downloading\u2026';$('updS').textContent='Please wait \u2014 the installer will open and this window will close.';
-  try{await api('/api/update-install',{});b.textContent='Starting installer\u2026'}
+  b.disabled=true;b.classList.add('spin');b.textContent='Downloading…';$('updS').textContent='Please wait — the installer will open and this window will close.';
+  try{await sapi('/api/update-install',{});b.textContent='Starting installer…'}
   catch(e){b.classList.remove('spin');b.disabled=false;b.textContent='Try again';$('updS').textContent=e.message;banner(e.message)}
 };
 setTimeout(()=>checkUpd(false),1500);
+setInterval(()=>fetch('/api/ping').catch(()=>{}),4000);
 addEventListener('pagehide',()=>navigator.sendBeacon('/api/bye'));
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)poll()});
-poll();setInterval(poll,3000);ink();
+
+
+
+
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()});
+init();
 </script></body></html>
