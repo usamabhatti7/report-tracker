@@ -24,14 +24,16 @@ Do this once. About 10 minutes.
 
 > The anon/publishable key is meant to be public; the database rules (RLS) protect the data. **Never** put the `service_role` key anywhere in this repo.
 
-## 5. Make yourself admin
-1. Open the app and **sign up** with your account first.
+## 5. Make yourself super admin
+1. Open the app and **sign up** with your account first (e.g. username `usama`).
 2. In the SQL Editor run (with your username):
    ```sql
-   update public.profiles set role='admin' where lower(username)=lower('YOUR_USERNAME');
+   update public.profiles set role='super' where lower(username)=lower('usama');
    ```
-3. Sign out and in again: a **Team** tab appears. Admins can see everyone's totals but cannot delete other people's entries.
+3. Sign out and in again: a **Team** tab appears, with a **People** list where you can make others **Admin** (can see everyone's totals) or back to **User**. Everyone else stays a normal user and only sees their own entries.
+
+Roles: **User** (own entries) → **Admin** (also sees the Team tab) → **Super admin** (also changes roles). Only one super admin is set by SQL; nobody can change it from the app.
 
 ## Notes
-- Sign-in uses **email + password**; the **username** chosen at sign-up is what the admin sees.
+- Log in with **email or username** plus password; the username chosen at sign-up is what admins see. (Passwords: at least 8 characters.)
 - The Windows app now needs internet.

@@ -6,9 +6,11 @@
 create table if not exists public.profiles (
   id         uuid primary key references auth.users (id) on delete cascade,
   username   text not null check (username ~ '^[A-Za-z0-9._-]{3,24}$'),
-  role       text not null default 'user' check (role in ('user', 'admin')),
+  role       text not null default 'user',
   created_at timestamptz not null default now()
 );
+alter table public.profiles drop constraint if exists profiles_role_check;
+alter table public.profiles add constraint profiles_role_check check (role in ('user', 'admin', 'super'));
 create unique index if not exists profiles_username_lower on public.profiles (lower(username));
 
 create table if not exists public.entries (
@@ -25,7 +27,29 @@ create index if not exists entries_user_date on public.entries (user_id, entry_d
 -- true when the logged-in user is an admin (security definer avoids recursive row-level security)
 create or replace function public.is_admin()
 returns boolean language sql stable security definer set search_path = public as $$
-  select exists (select 1 from public.profiles where id = auth.uid() and role = 'admin');
+  select exists (select 1 from public.profiles where id = auth.uid() and role in ('admin', 'super'));
+$$;
+
+create or replace function public.is_super()
+returns boolean language sql stable security definer set search_path = public as $$
+  select exists (select 1 from public.profiles where id = auth.uid() and role = 'super');
+$$;
+
+-- lets people log in with their username instead of their email
+create or replace function public.email_for_username(p_name text)
+returns text language sql stable security definer set search_path = public, auth as $$
+  select u.email::text from auth.users u join public.profiles p on p.id = u.id where lower(p.username) = lower(p_name) limit 1;
+$$;
+
+-- the super admin promotes / demotes people (user <-> admin); never themselves, never another super admin
+create or replace function public.set_role(p_user uuid, p_role text)
+returns void language plpgsql security definer set search_path = public as $$
+begin
+  if not public.is_super() then raise exception 'Only the super admin can change roles'; end if;
+  if p_role not in ('user', 'admin') then raise exception 'Invalid role'; end if;
+  if p_user = auth.uid() then raise exception 'You cannot change your own role'; end if;
+  update public.profiles set role = p_role where id = p_user and role <> 'super';
+end;
 $$;
 
 -- lets the sign-up form say "username taken" before creating the account
@@ -76,6 +100,11 @@ grant select on public.profiles to authenticated;
 grant select, insert, delete on public.entries to authenticated;
 grant execute on function public.username_available(text) to anon, authenticated;
 grant execute on function public.is_admin() to authenticated;
+grant execute on function public.is_super() to authenticated;
+grant execute on function public.set_role(uuid, text) to authenticated;
+grant execute on function public.email_for_username(text) to anon, authenticated;
+revoke execute on function public.set_role(uuid, text) from public, anon;
+revoke execute on function public.is_super() from public, anon;
 
--- ---------- make yourself admin (run AFTER you sign up in the app) ----------
--- update public.profiles set role = 'admin' where lower(username) = lower('YOUR_USERNAME');
+-- ---------- make yourself SUPER ADMIN (run AFTER you sign up in the app) ----------
+-- update public.profiles set role = 'super' where lower(username) = lower('YOUR_USERNAME');

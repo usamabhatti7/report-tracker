@@ -178,6 +178,9 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
  <div class="stat" style="--c:var(--C)"><small>C Range</small><b id="tC">0</b></div>
 </div>
 <table><thead><tr><th>User</th><th class="num">A</th><th class="num">B</th><th class="num">C</th><th class="num">Total</th><th style="width:26%">Share</th></tr></thead><tbody id="trows"></tbody></table>
+<div id="people" style="display:none"><h3 style="margin:26px 0 10px">People <small style="font-weight:500;color:var(--mute)">(super admin)</small></h3>
+<table><thead><tr><th>Username</th><th>Role</th></tr></thead><tbody id="prows"></tbody></table>
+<div class="msg">Admins can see everyone's totals. Only you can change roles. Changes apply the next time that person logs in.</div></div>
 <div class="msg" id="tmsg"></div>
 </div>
 <footer>Report Tracker <span id="ver2"></span> &middot; &copy; 2026 UB Labs &middot; Created by Usama Bhatti<div style="margin-top:6px"><span class="upstat" id="upStat"></span> <button class="linkbtn" id="upBtn">Check for updates</button></div></footer>
@@ -191,7 +194,7 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
   <div class="amsg" id="amsg" role="alert"></div>
 
   <form class="aform" id="a-login" novalidate>
-   <label>Email</label><input type="email" id="li-email" autocomplete="username" placeholder="you@example.com">
+   <label>Email or username</label><input type="text" id="li-email" autocomplete="username" placeholder="you@example.com or username" autocapitalize="none" spellcheck="false">
    <label>Password</label><input type="password" id="li-pass" autocomplete="current-password">
    <button class="primary wide" type="submit">Log in</button>
    <div class="alinks"><a data-go="forgot">Forgot password?</a><a data-go="signup">Create an account</a></div>
@@ -232,7 +235,7 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
 <script>
 const $=id=>document.getElementById(id), safe=f=>{try{return f()}catch(e){}};
 const PLATFORM='desktop';
-const VERSION='v1.6.0';
+const VERSION='v1.7.0';
 let todayStr='',S=null,last='',seen=null,session=null,profile=null,ENTRIES=[],TEAM=null,timers=[],recoveryToken=null;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const todayStr0=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
@@ -482,7 +485,7 @@ $('impGo').onclick=async()=>{
 
 /* ---- team overview (admins only) ---- */
 async function loadTeam(){
-  if(!profile||profile.role!=='admin')return;
+  if(!profile||!isAdminRole(profile.role))return;
   $('tmsg').textContent='Loading…';
   try{
     const [es,ps]=await Promise.all([fetchAll('entries?select=user_id,entry_date,range_code,users_tracked&order=id.asc'),fetchAll('profiles?select=id,username,role&order=username.asc')]);
@@ -495,6 +498,7 @@ function inPeriod(d){
   const n=+per-1,c=new Date();c.setDate(c.getDate()-n);
   const cut=c.getFullYear()+'-'+String(c.getMonth()+1).padStart(2,'0')+'-'+String(c.getDate()).padStart(2,'0');return d>=cut&&d<=t;
 }
+const isAdminRole=r=>r==='admin'||r==='super';
 function drawTeam(){
   if(!TEAM)return;
   const agg=new Map(TEAM.ps.map(p=>[p.id,{name:p.username,A:0,B:0,C:0}])),tot={A:0,B:0,C:0};
@@ -504,6 +508,19 @@ function drawTeam(){
   const mx=Math.max(1,...users.map(u=>u.T));
   $('trows').innerHTML=users.map((u,i)=>`<tr style="--i:${Math.min(i,14)}"><td><b>${esc(u.name)}</b></td><td class="num">${u.A}</td><td class="num">${u.B}</td><td class="num">${u.C}</td><td class="num"><b>${u.T}</b></td><td><div class="sbar" style="width:${u.T*100/mx}%;min-width:${u.T?6:0}px"><i style="--c:var(--A);width:${u.T?u.A*100/u.T:0}%"></i><i style="--c:var(--B);width:${u.T?u.B*100/u.T:0}%"></i><i style="--c:var(--C);width:${u.T?u.C*100/u.T:0}%"></i></div></td></tr>`).join('')||'<tr><td colspan=6>No users yet.</td></tr>';
   stag($('trows'));
+  drawPeople();
+}
+function drawPeople(){
+  const sup=profile&&profile.role==='super';$('people').style.display=sup?'':'none';if(!sup||!TEAM)return;
+  $('prows').innerHTML=TEAM.ps.map(p=>{
+    const sel=p.role==='super'||p.id===session.user.id?`<b>${p.role==='super'?'Super admin':esc(p.role)}</b>`
+      :`<select data-uid="${esc(p.id)}"><option value="user"${p.role==='user'?' selected':''}>User</option><option value="admin"${p.role==='admin'?' selected':''}>Admin</option></select>`;
+    return `<tr><td><b>${esc(p.username)}</b></td><td>${sel}</td></tr>`}).join('');
+  $('prows').querySelectorAll('select').forEach(el=>el.onchange=async()=>{
+    el.disabled=true;
+    try{await rest('POST','rpc/set_role',{body:{p_user:el.dataset.uid,p_role:el.value}});const p=TEAM.ps.find(x=>x.id===el.dataset.uid);if(p)p.role=el.value;$('tmsg').textContent=''}
+    catch(e){$('tmsg').textContent=e.message;loadTeam()}finally{el.disabled=false}
+  });
 }
 $('tper').onchange=drawTeam;$('tref').onclick=loadTeam;
 $('texp').onclick=()=>{
@@ -531,8 +548,10 @@ async function busy(form,fn){
 }
 const emailOk=s=>/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s);
 $('a-login').onsubmit=ev=>{ev.preventDefault();busy($('a-login'),async()=>{
-  const email=$('li-email').value.trim(),password=$('li-pass').value;
-  if(!emailOk(email))throw new Error('Enter your email address.');if(!password)throw new Error('Enter your password.');
+  let email=$('li-email').value.trim();const password=$('li-pass').value;
+  if(!email)throw new Error('Enter your email or username.');if(!password)throw new Error('Enter your password.');
+  if(!email.includes('@')){const e=await rpcAnon('email_for_username',{p_name:email});if(!e)throw new Error('Wrong username or password.');email=e}
+  else if(!emailOk(email))throw new Error('Enter your email or username.');
   saveSession(toSession(await authCall('token?grant_type=password',{body:{email,password}})));
   try{await afterLogin()}catch(e){saveSession(null);throw e}
   $('li-pass').value='';
@@ -565,8 +584,8 @@ async function afterLogin(){
   const rows=await rest('GET','profiles?select=username,role&id=eq.'+encodeURIComponent(session.user.id));
   profile=rows[0]||{username:(session.user.email||'user').split('@')[0],role:'user'};
   ENTRIES=(await fetchAll(ownEntriesPath())).map(fromRow);
-  const admin=profile.role==='admin';
-  $('whoName').textContent=profile.username;$('whoRole').textContent='admin';$('whoRole').style.display=admin?'':'none';
+  const admin=isAdminRole(profile.role);
+  $('whoName').textContent=profile.username;$('whoRole').textContent=profile.role==='super'?'super admin':'admin';$('whoRole').style.display=admin?'':'none';
   $('teamTab').style.display=admin?'':'none';
   $('auth').classList.remove('on');document.body.classList.add('authed');
   banner('');last='';seen=null;draw(stateNow());ink();
