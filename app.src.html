@@ -214,7 +214,14 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
  <div class="stat" style="--c:var(--C)"><small>C Range</small><b id="tC">0</b></div>
 </div>
 <table><thead><tr><th>User</th><th class="num">A</th><th class="num">B</th><th class="num">C</th><th class="num">Total</th><th style="width:26%">Share</th></tr></thead><tbody id="trows"></tbody></table>
-<div id="people" style="display:none"><h3 style="margin:26px 0 10px">People <small style="font-weight:500;color:var(--mute)">(super admin)</small></h3>
+<div id="people" style="display:none"><div class="uhead" style="margin-top:26px"><h3>People <small style="font-weight:500;color:var(--mute)">(super admin)</small></h3><button class="primary" id="nuopen">+ Add user</button></div>
+<div class="panel" id="nubox" style="display:none"><form id="nuf" novalidate style="display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end">
+ <div style="flex:1 1 140px"><label>Username</label><input id="nu-user" maxlength="24" autocomplete="off"></div>
+ <div style="flex:1 1 200px"><label>Email</label><input type="email" id="nu-email" autocomplete="off"></div>
+ <div style="flex:1 1 150px"><label>Password (min. 8)</label><input type="text" id="nu-pass" autocomplete="off"></div>
+ <div style="flex:0 1 110px"><label>Role</label><select id="nu-role"><option value="user">User</option><option value="admin">Admin</option></select></div>
+ <button class="primary" type="submit">Create user</button><button type="button" id="nucancel">Cancel</button></form>
+ <div class="msg" id="numsg" style="margin-top:8px"></div></div>
 <table><thead><tr><th>Username</th><th>Role</th></tr></thead><tbody id="prows"></tbody></table>
 <div class="msg">Click a name to see what that person did. As super admin you can edit or delete their entries, rename them, send a password reset, change their role or delete the account.</div></div>
 <div class="msg" id="tmsg"></div>
@@ -711,6 +718,27 @@ $('urs').onclick=async()=>{
 $('udel').onclick=async()=>{
   if(!confirm('Delete the account "'+UD.name+'" and ALL of their entries? This cannot be undone.'))return;
   try{await rest('POST','rpc/delete_user',{body:{p_user:UD.uid}});UD=null;showOnly('v-team');await loadTeam()}catch(e){umsg(e.message)}
+};
+/* ---- super admin creates users ---- */
+$('nuopen').onclick=()=>{const o=$('nubox').style.display==='none';$('nubox').style.display=o?'':'none';$('numsg').textContent='';if(o)$('nu-user').focus()};
+$('nucancel').onclick=()=>{$('nubox').style.display='none'};
+$('nuf').onsubmit=async ev=>{ev.preventDefault();const m=$('numsg');m.style.color='';m.textContent='';const btn=$('nuf').querySelector('button.primary');btn.disabled=true;
+  try{
+    const username=$('nu-user').value.trim(),email=$('nu-email').value.trim(),password=$('nu-pass').value,role=$('nu-role').value;
+    if(!isSuper())throw new Error('Only the super admin can create users.');
+    if(!/^[A-Za-z0-9._-]{3,24}$/.test(username))throw new Error('Username: 3-24 letters, numbers, dot, dash or underscore.');
+    if(!emailOk(email))throw new Error('Enter a valid email address.');
+    if(password.length<8)throw new Error('Password must be at least 8 characters.');
+    if(await rpcAnon('username_available',{p_name:username})===false)throw new Error('That username is taken.');
+    /* the answer is NOT saved as a session, so you stay logged in as yourself */
+    const j=await authCall('signup',{body:{email,password,data:{username}}});
+    const id=j&&((j.user&&j.user.id)||j.id);
+    if(role==='admin'&&id)await rest('POST','rpc/set_role',{body:{p_user:id,p_role:'admin'}});
+    $('nuf').reset();
+    m.style.color='var(--ok,#059669)';
+    m.textContent=(j&&j.access_token?'User "'+username+'" created.':'User "'+username+'" created, but Supabase wants them to confirm their email first (turn off "Confirm email" in Supabase to avoid that).')+' Give them the username/email and password; they can change it in the Account tab.';
+    loadTeam().catch(()=>{});
+  }catch(e){m.textContent=e.message}finally{btn.disabled=false}
 };
 $('trows').onclick=ev=>{const a=ev.target.closest('.ulink');if(a&&a.dataset.uid)openUser(a.dataset.uid)};
 $('prows').onclick=ev=>{const a=ev.target.closest('.ulink');if(a&&a.dataset.uid)openUser(a.dataset.uid)};

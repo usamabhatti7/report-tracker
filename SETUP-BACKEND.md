@@ -36,6 +36,8 @@ Roles: **User** (own entries) → **Admin** (also sees the Team tab) → **Super
 
 Click any name in the Team tab (or People list) to open that person: the super admin can add, edit and delete their entries, rename them, send them a password reset email, change their role, or delete the account. Admins can only look.
 
+**Creating users:** in the Team tab click **+ Add user**, fill in username, email, a starting password and the role. It works best with **Confirm email** turned off in Supabase. Tell the person their password; they can change it in the Account tab.
+
 **Upgrading an existing project:** run `supabase/upgrade-1.7.sql` (if you haven't) and then `supabase/upgrade-1.8.sql` in the SQL Editor.
 
 ## Notes
