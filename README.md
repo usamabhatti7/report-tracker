@@ -11,7 +11,7 @@
 
 <p align="center">
   <b>Log how many users or reports you finish each day, split by <span>A&nbsp;Range</span> (blue), <span>B&nbsp;Range</span> (green) and <span>C&nbsp;Range</span> (orange).</b><br>
-  See today's total at a glance, browse the full history, and export to Excel.
+  See today's total at a glance, browse the full history, fill it from Excel and export it back. Sign in on Windows or the web, with a team view for admins.
 </p>
 
 <p align="center">
@@ -25,14 +25,15 @@
 | | |
 |---|---|
 | 📅 **Today** | Today's total plus A / B / C counts, a live share bar, and a quick entry form (date, users tracked, range) |
-| 🗂️ **History** | All-time totals per range, every entry in a table, filter by range |
-| 📤 **Excel export** | One click to `Tracking_User_Report.xlsx` in the format `Date \| Users Tracked \| Range` |
+| 🗂️ **History** | All-time totals per range, every entry in a table, filter by range, delete entries |
+| 📤 **Excel in & out** | **Save to Excel** exports `Date \| Users Tracked \| Range`; **Import Excel** (or CSV) fills your history from a file; **Template** gives you an empty sheet |
 | 🌗 **Light & dark** | Switch themes any time, your choice is remembered |
 | 🎬 **Smooth animations** | Counting numbers, floating **+N** on add, slide-out on delete (respects "reduce motion") |
 | 🪟 **Windows app** | Proper installer + uninstaller, Start Menu / Desktop shortcuts, **auto-update** |
 | 🌐 **Web app** | Same screen in any browser or phone, installable and works offline |
-| 👥 **Accounts & team** | Sign up / log in (Windows and web share one login). Everyone sees their own entries; **admins** get a **Team** tab with everyone's totals, and the **super admin** can open any person, edit or delete their entries, and manage accounts. Log in with email or username |
-| 🔒 **Private** | Row-level security in the database: users can never read each other's entries. No tracking |
+| 👥 **Accounts & roles** | Sign up / log in with **email or username** (Windows and web share one login). **User**, **Admin** and **Super admin** roles, see [Roles](#-roles) |
+| 👤 **Account tab** | See your details, **change your password**, sign out |
+| 🔒 **Private** | Row-level security in the database: users can never read each other's entries, and only the super admin can change anything of other people's. No tracking |
 
 ## 🖼️ Screenshots
 
@@ -67,6 +68,37 @@
   </picture>
 </p>
 
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/superadmin-dark.png">
+    <img src="assets/superadmin-light.png" alt="Super admin viewing and editing one user" width="46%">
+  </picture>
+  &nbsp;
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/account-dark.png">
+    <img src="assets/account-light.png" alt="Account tab with change password" width="46%">
+  </picture>
+</p>
+
+<p align="center"><img src="assets/divider.svg" alt="" width="100%"></p>
+
+## 👑 Roles
+
+| Role | Can do |
+|---|---|
+| **User** | Add, view and delete their own entries; import / export Excel; change their own password |
+| **Admin** | Everything a user can, plus the **Team** tab: everyone's totals per day, week, month or all time, team Excel export, and open any person to see their entries (read-only) |
+| **Super admin** | Everything an admin can, plus: **create users**, open any person to **add, edit and delete their entries**, rename them, send a password reset email, switch them between User and Admin, or delete the account |
+
+Everyone who signs up starts as a **User**. The first super admin is set once with a line of SQL (see [SETUP-BACKEND.md](SETUP-BACKEND.md)); nobody can change that from the app.
+
+## 📥 Excel and CSV
+
+- **Save to Excel** (History tab) downloads `Tracking_User_Report.xlsx` with `Date | Users Tracked | Range`.
+- **Template** downloads an empty sheet with those columns.
+- **Import Excel** fills your history from an `.xlsx` or `.csv` file (a `.json` backup works too). Dates can be real Excel dates, `2026-12-01`, `03/12/2026` (day first) or `5-Dec-2026`; *Users Tracked* can be `12` or `12 Users Tracked`; *Range* can be `A`, `B`, `C` or `A Range`.
+- You see a summary before anything is saved, and rows already in your history (same date, range, count) are skipped, so importing the same file twice never doubles anything.
+
 <p align="center"><img src="assets/divider.svg" alt="" width="100%"></p>
 
 ## 🔐 Accounts & shared database (one-time setup)
@@ -76,7 +108,7 @@ Logins and data live in a free [Supabase](https://supabase.com) project that you
 ## 🚀 Get it
 
 ### 🪟 Windows app
-1. Download **`ReportTracker-Setup-v1.8.0.exe`** from the [latest release](../../releases/latest) and run it.
+1. Download **`ReportTracker-Setup-v1.10.0.exe`** from the [latest release](../../releases/latest) and run it.
 2. Follow the wizard. It installs for your user only (**no administrator rights**), adds shortcuts and registers in **Windows Settings → Apps**, so you can uninstall it like any other program.
 3. The app checks for new versions on startup and offers a one-click **Update now**.
 
@@ -85,14 +117,14 @@ Logins and data live in a free [Supabase](https://supabase.com) project that you
 
 ### 🌐 Web app
 Open **<https://usamabhatti7.github.io/report-tracker/>** on desktop or phone.
-- Log in with the same account as the Windows app; entries are stored in the shared database. **Backup / Import** still work, and old local entries can be uploaded once after login.
+- Log in with the same account as the Windows app; entries are stored in the shared database. **Import Excel**, **Template** and **Backup** are in the History tab, and old local entries can be uploaded once after login.
 - Choose **Install as app** in Chrome or Edge to use it like a normal app, even offline.
 
 ### 📁 Where the Windows app saves things
 | What | Location |
 |---|---|
 | Entries | In the shared database (needs internet). Older local `tracker_data.json` can be imported once after login |
-| Excel export | `Documents\Report Tracker\Tracking_User_Report.xlsx` |
+| Excel export | Your browser's **Downloads** folder (`Tracking_User_Report.xlsx`) |
 
 ## 🛠️ For developers
 
@@ -107,7 +139,7 @@ Open **<https://usamabhatti7.github.io/report-tracker/>** on desktop or phone.
 
 Both produce `ReportTracker.exe` and `ReportTracker-Setup-<version>.exe`. The version comes from the `VERSION` file.
 
-**Release**: push a tag such as `v1.8.0`; GitHub Actions builds both executables and attaches them to a GitHub Release.
+**Release**: push a tag such as `v1.10.0`; GitHub Actions builds both executables and attaches them to a GitHub Release.
 
 **Auto-update**: on startup the app asks GitHub for this repo's latest release and, if it is newer, offers to download and run its installer. Forking? Change `repoOwner` / `repoName` in `update.go`.
 
@@ -119,11 +151,12 @@ Both produce `ReportTracker.exe` and `ReportTracker-Setup-<version>.exe`. The ve
 
 | Path | Purpose |
 |---|---|
-| `main.go` | Local server, data storage, Excel export |
+| `main.go` | Small local server that hosts the screen in the Windows app |
 | `update.go` | Update check against GitHub Releases + one-click update |
 | `app.src.html` | The one source of the screen (Windows + web) |
 | `config.js` | Supabase URL + public key |
-| `supabase/setup.sql` | Database tables and security rules |
+| `supabase/setup.sql` | Database tables, roles and security rules (full, safe to re-run) |
+| `supabase/upgrade-1.7.sql`, `upgrade-1.8.sql` | Upgrades for projects created with an older version |
 | `installer/` | Setup wizard + uninstaller |
 | `docs/`, `build_ui.py` | Web version and its generator |
 | `netlify.toml` | Netlify settings |
@@ -134,6 +167,7 @@ Both produce `ReportTracker.exe` and `ReportTracker-Setup-<version>.exe`. The ve
 
 ## 📝 Changelog
 
+- **v1.10.0**: History tab can be **filled from Excel / CSV** (new **Import Excel** and **Template** buttons; reads our own export and ordinary Excel dates, skips duplicates).
 - **v1.9.0**: Super admin can create users (username, email, password, role) from the Team tab.
 - **v1.8.1**: Account tab layout fix.
 - **v1.8.0**: **Account** tab (details, change password, sign out); super admin can open any user to see their entries and add / edit / delete them, rename users, send a password reset, change roles and delete accounts.

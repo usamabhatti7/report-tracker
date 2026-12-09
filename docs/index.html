@@ -169,8 +169,8 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
  <div class="stat" style="--c:var(--B)"><small>B Range total</small><b id="aB">0</b></div>
  <div class="stat" style="--c:var(--C)"><small>C Range total</small><b id="aC">0</b></div>
 </div>
-<div class="bar"><div class="filter"><h3>History</h3><select id="flt"><option value="">All ranges</option><option value="A">A Range</option><option value="B">B Range</option><option value="C">C Range</option></select><span class="date" id="fsum"></span></div><div class="btns2"><button id="imbtn" title="Add entries from a backup file (.json)">Import</button><button id="bk" title="Download your entries as a backup file">Backup</button><button class="primary" id="exp">Save to Excel</button></div></div>
-<input type="file" id="file" accept=".json,application/json" style="display:none">
+<div class="bar"><div class="filter"><h3>History</h3><select id="flt"><option value="">All ranges</option><option value="A">A Range</option><option value="B">B Range</option><option value="C">C Range</option></select><span class="date" id="fsum"></span></div><div class="btns2"><button id="imbtn" title="Fill your history from an Excel (.xlsx) or CSV file, or a backup (.json)">Import Excel</button><button id="tpl" title="Download an empty Excel file with the right columns to fill in">Template</button><button id="bk" title="Download your entries as a backup file">Backup</button><button class="primary" id="exp">Save to Excel</button></div></div>
+<input type="file" id="file" accept=".xlsx,.csv,.json,application/json,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" style="display:none">
 <table><thead><tr><th>Date</th><th>Users Tracked</th><th>Range</th><th></th></tr></thead><tbody id="hist"></tbody></table>
 <div class="msg" id="msg"></div>
 <div class="msg">Your entries are stored in your account online, so you see the same data in the Windows app and in the web app after logging in.</div>
@@ -278,7 +278,7 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
 <script>
 const $=id=>document.getElementById(id), safe=f=>{try{return f()}catch(e){}};
 const PLATFORM='web';
-const VERSION='v1.9.0';
+const VERSION='v1.10.0';
 let todayStr='',S=null,last='',seen=null,session=null,profile=null,ENTRIES=[],TEAM=null,timers=[],recoveryToken=null;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const todayStr0=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
@@ -494,15 +494,114 @@ $('bk').onclick=()=>{download(new Blob([JSON.stringify({app:'report-tracker',ver
 async function uploadEntries(list){
   for(let i=0;i<list.length;i+=500)await rest('POST','entries',{body:list.slice(i,i+500).map(e=>({entry_date:e.date,range_code:e.range,users_tracked:e.count})),prefer:'return=minimal'});
 }
+/* ---- fill history from Excel / CSV / backup ---- */
+async function unzipFile(buf){
+  const u8=new Uint8Array(buf),dv=new DataView(buf);let e=-1;
+  for(let i=u8.length-22;i>=Math.max(0,u8.length-66000);i--)if(dv.getUint32(i,true)===0x06054b50){e=i;break}
+  if(e<0)throw new Error('this is not a valid Excel (.xlsx) file');
+  const n=dv.getUint16(e+10,true);let p=dv.getUint32(e+16,true);const out={},td=new TextDecoder();
+  for(let k=0;k<n;k++){
+    if(dv.getUint32(p,true)!==0x02014b50)break;
+    const method=dv.getUint16(p+10,true),csz=dv.getUint32(p+20,true),nl=dv.getUint16(p+28,true),el=dv.getUint16(p+30,true),cl=dv.getUint16(p+32,true),lo=dv.getUint32(p+42,true);
+    const name=td.decode(u8.subarray(p+46,p+46+nl));p+=46+nl+el+cl;
+    if(!/^xl\/(workbook\.xml|_rels\/workbook\.xml\.rels|sharedStrings\.xml|worksheets\/[^\/]+\.xml)$/.test(name))continue;
+    const ds=lo+30+dv.getUint16(lo+26,true)+dv.getUint16(lo+28,true),data=u8.subarray(ds,ds+csz);
+    if(method===0)out[name]=td.decode(data);
+    else if(method===8){
+      if(typeof DecompressionStream==='undefined')throw new Error('this browser cannot read compressed Excel files; save the file as CSV instead');
+      out[name]=td.decode(await new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer());
+    }
+  }
+  return out;
+}
+const xmlDoc=t=>new DOMParser().parseFromString(t,'application/xml');
+const colIdx=r=>{let n=0;for(const ch of (r.match(/^[A-Z]+/i)||['A'])[0].toUpperCase())n=n*26+ch.charCodeAt(0)-64;return n-1};
+async function xlsxRows(buf){
+  const z=await unzipFile(buf);
+  const ss=z['xl/sharedStrings.xml']?[...xmlDoc(z['xl/sharedStrings.xml']).getElementsByTagName('si')].map(si=>[...si.getElementsByTagName('t')].map(t=>t.textContent).join('')):[];
+  let path='xl/worksheets/sheet1.xml';
+  try{
+    const sh=xmlDoc(z['xl/workbook.xml']).getElementsByTagName('sheet')[0],rid=sh.getAttribute('r:id')||sh.getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships','id');
+    const rel=[...xmlDoc(z['xl/_rels/workbook.xml.rels']).getElementsByTagName('Relationship')].find(r=>r.getAttribute('Id')===rid);
+    if(rel){const t=rel.getAttribute('Target');path=t.startsWith('/')?t.slice(1):'xl/'+t}
+  }catch(e){}
+  if(!z[path])path=Object.keys(z).find(k=>k.startsWith('xl/worksheets/'));
+  if(!path)throw new Error('no sheet found in this Excel file');
+  const rows=[];
+  [...xmlDoc(z[path]).getElementsByTagName('row')].forEach(row=>{
+    const cells=[];
+    [...row.getElementsByTagName('c')].forEach(c=>{
+      const t=c.getAttribute('t'),v=c.getElementsByTagName('v')[0],val=v?v.textContent:'';let x;
+      if(t==='s')x=ss[+val]||'';else if(t==='inlineStr')x=[...c.getElementsByTagName('t')].map(q=>q.textContent).join('');else if(t==='str'||t==='b'||t==='e')x=val;else x=val===''?'':+val;
+      cells[colIdx(c.getAttribute('r')||'A')]=x;
+    });
+    rows.push(cells);
+  });
+  return rows;
+}
+function csvRows(text){
+  text=text.replace(/^﻿/,'');const first=text.split(/\r?\n/)[0]||'',d=(first.match(/;/g)||[]).length>(first.match(/,/g)||[]).length?';':',';
+  const rows=[];let row=[],cur='',q=false;
+  for(let i=0;i<text.length;i++){const ch=text[i];
+    if(q){if(ch==='"'){if(text[i+1]==='"'){cur+='"';i++}else q=false}else cur+=ch}
+    else if(ch==='"')q=true;else if(ch===d){row.push(cur);cur=''}
+    else if(ch==='\n'||ch==='\r'){if(ch==='\r'&&text[i+1]==='\n')i++;row.push(cur);rows.push(row);row=[];cur=''}
+    else cur+=ch}
+  if(cur!==''||row.length){row.push(cur);rows.push(row)}return rows;
+}
+const MON={jan:1,feb:2,mar:3,apr:4,may:5,jun:6,jul:7,aug:8,sep:9,oct:10,nov:11,dec:12};
+function parseDate(v){
+  const iso=(y,m,d)=>{if(y<100)y+=2000;const dt=new Date(Date.UTC(y,m-1,d));return dt.getUTCFullYear()===y&&dt.getUTCMonth()===m-1&&dt.getUTCDate()===d?y+'-'+String(m).padStart(2,'0')+'-'+String(d).padStart(2,'0'):null};
+  if(typeof v==='number')return v>20000&&v<80000?new Date(Date.UTC(1899,11,30)+Math.floor(v)*864e5).toISOString().slice(0,10):null;
+  v=String(v||'').trim();let m;
+  if(m=v.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/))return iso(+m[1],+m[2],+m[3]);
+  if(m=v.match(/^(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{2,4})$/))return iso(+m[3],+m[2],+m[1]);
+  if(m=v.match(/^(\d{1,2})[ \-]([A-Za-z]{3})[a-z]*[ \-,]+(\d{2,4})$/))return MON[m[2].toLowerCase()]?iso(+m[3],MON[m[2].toLowerCase()],+m[1]):null;
+  if(/^\d+(\.\d+)?$/.test(v))return parseDate(+v);
+  return null;
+}
+function rowsToEntries(rows){
+  let ci={d:0,c:1,r:2},start=0;
+  const h=(rows[0]||[]).map(x=>String(x==null?'':x).trim().toLowerCase());
+  if(h.some(x=>/date|users|range/.test(x))){
+    start=1;const f=re=>h.findIndex(x=>re.test(x));
+    ci={d:f(/date/),c:f(/user|count|report|tracked/),r:f(/range/)};
+    if(ci.d<0)ci.d=0;if(ci.c<0)ci.c=1;if(ci.r<0)ci.r=2;
+  }
+  const ok=[];let skipped=0;
+  rows.slice(start).forEach(r=>{
+    if(!r||r.every(x=>x===''||x==null))return;
+    const date=parseDate(r[ci.d]);
+    const cv=r[ci.c],cm=typeof cv==='number'?[0,cv]:String(cv==null?'':cv).match(/(\d+)/),count=cm?+cm[1]:NaN;
+    const rm=String(r[ci.r]==null?'':r[ci.r]).trim().match(/^([abc])(?:\s*range)?$/i);
+    const e={date,range:rm&&rm[1].toUpperCase(),count};
+    if(date&&rm&&validEntry(e))ok.push(e);else skipped++;
+  });
+  return {ok,skipped};
+}
 $('imbtn').onclick=()=>$('file').click();
+$('tpl').onclick=()=>{try{download(buildXlsx([]),'Report_Tracker_Template.xlsx');$('msg').textContent='Template downloaded. Fill in Date, Users Tracked (a number, or "12 Users Tracked") and Range (A, B or C), then use Import Excel.'}catch(e){banner(e.message)}};
 $('file').onchange=async()=>{
   const f=$('file').files[0];$('file').value='';if(!f)return;
   try{
-    let j;try{j=JSON.parse(await f.text())}catch(_){throw new Error('this is not a Report Tracker backup (.json) file')}
-    const arr=Array.isArray(j)?j:j.entries;if(!Array.isArray(arr))throw new Error('this is not a Report Tracker backup');
-    const ok=arr.filter(validEntry);if(!ok.length)throw new Error('no valid entries found');
-    if(!confirm('Add '+ok.length+' entries from this file to your account?'))return;
-    await uploadEntries(ok);await refresh();$('msg').textContent='Imported '+ok.length+' entries.';
+    let ok,skipped=0;const name=f.name.toLowerCase();
+    if(name.endsWith('.json')){
+      let j;try{j=JSON.parse(await f.text())}catch(_){throw new Error('this is not a Report Tracker backup (.json) file')}
+      const arr=Array.isArray(j)?j:j.entries;if(!Array.isArray(arr))throw new Error('this is not a Report Tracker backup');
+      ok=arr.filter(validEntry);skipped=arr.length-ok.length;
+    }else{
+      const rows=name.endsWith('.csv')?csvRows(await f.text()):await xlsxRows(await f.arrayBuffer());
+      ({ok,skipped}=rowsToEntries(rows));
+    }
+    if(!ok.length)throw new Error('no valid rows found. Columns must be Date, Users Tracked and Range (A, B or C). Use the Template button for an example.');
+    /* rows already in the history (same date, range and count) are skipped so re-importing never doubles anything */
+    const have=new Map();ENTRIES.forEach(e=>{const k=e.date+'|'+e.range+'|'+e.count;have.set(k,(have.get(k)||0)+1)});
+    const fresh=ok.filter(e=>{const k=e.date+'|'+e.range+'|'+e.count,n=have.get(k)||0;if(n){have.set(k,n-1);return false}return true});
+    const dup=ok.length-fresh.length;
+    if(!fresh.length){$('msg').textContent='Nothing new: all '+ok.length+' rows are already in your history.';return}
+    const t={A:0,B:0,C:0};fresh.forEach(e=>t[e.range]+=e.count);
+    if(!confirm('Add '+fresh.length+' entries to your account?\n\nA Range: '+t.A+'   B Range: '+t.B+'   C Range: '+t.C+(dup?'\n'+dup+' rows already in your history will be skipped.':'')+(skipped?'\n'+skipped+' rows could not be read and will be skipped.':'')))return;
+    await uploadEntries(fresh);await refresh();$('msg').textContent='Imported '+fresh.length+' entries'+(dup?', skipped '+dup+' duplicates':'')+(skipped?', ignored '+skipped+' unreadable rows':'')+'.';
   }catch(e){$('msg').textContent='Could not import: '+e.message}
 };
 
