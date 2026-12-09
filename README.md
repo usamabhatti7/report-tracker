@@ -134,6 +134,7 @@ Both produce `ReportTracker.exe` and `ReportTracker-Setup-<version>.exe`. The ve
 
 ## 📝 Changelog
 
+- **v1.8.1**: Account tab layout fix.
 - **v1.8.0**: **Account** tab (details, change password, sign out); super admin can open any user to see their entries and add / edit / delete them, rename users, send a password reset, change roles and delete accounts.
 - **v1.7.0**: Log in with username or email; **super admin** role that can promote/demote admins; admin role renamed in the UI.
 - **v1.6.0**: Sign up / log in, shared Supabase database for Windows + web, admin **Team** tab with Excel export, one-time import of old local entries.
