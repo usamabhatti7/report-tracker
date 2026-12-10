@@ -25,6 +25,7 @@
 | | |
 |---|---|
 | 📅 **Today** | Today's total plus A / B / C counts, a live share bar, and a quick entry form (date, users tracked, range) |
+| 🗓️ **DD-MM-YYYY** | Every date in the app and in Excel files is shown as day-month-year |
 | 🗂️ **History** | All-time totals per range, every entry in a table, filter by range, delete entries |
 | 📤 **Excel in & out** | **Save to Excel** exports `Date \| Users Tracked \| Range`; **Import Excel** (or CSV) fills your history from a file; **Template** gives you an empty sheet |
 | 🌗 **Light & dark** | Switch themes any time, your choice is remembered |
@@ -86,9 +87,9 @@
 
 | Role | Can do |
 |---|---|
-| **User** | Add, view and delete their own entries; import / export Excel; change their own password |
-| **Admin** | Everything a user can, plus the **Team** tab: everyone's totals per day, week, month or all time, team Excel export, and open any person to see their entries (read-only) |
-| **Super admin** | Everything an admin can, plus: **create users**, open any person to **add, edit and delete their entries**, rename them, send a password reset email, switch them between User and Admin, or delete the account |
+| **User** | Menu: **Today, History, Account**. Add, view and delete their own entries; import / export Excel; change their own password |
+| **Admin** | Menu: **Team, History, Account**. The **Team dashboard** with filters (period, custom dates, user, range), totals, a daily trend chart, a per-person table, and **every entry of everyone** with **add / edit / delete**; team Excel export; open any person |
+| **Super admin** | Everything an admin can, plus account control: **create users**, rename them, send a password reset email, switch them between User and Admin, or delete the account |
 
 Everyone who signs up starts as a **User**. The first super admin is set once with a line of SQL (see [SETUP-BACKEND.md](SETUP-BACKEND.md)); nobody can change that from the app.
 
@@ -96,7 +97,7 @@ Everyone who signs up starts as a **User**. The first super admin is set once wi
 
 - **Save to Excel** (History tab) downloads `Tracking_User_Report.xlsx` with `Date | Users Tracked | Range`.
 - **Template** downloads an empty sheet with those columns.
-- **Import Excel** fills your history from an `.xlsx` or `.csv` file (a `.json` backup works too). Dates can be real Excel dates, `2026-12-01`, `03/12/2026` (day first) or `5-Dec-2026`; *Users Tracked* can be `12` or `12 Users Tracked`; *Range* can be `A`, `B`, `C` or `A Range`.
+- **Import Excel** fills your history from an `.xlsx` or `.csv` file (a `.json` backup works too). Dates can be real Excel dates, `01-12-2026` (day first), `2026-12-01` or `5-Dec-2026`; *Users Tracked* can be `12` or `12 Users Tracked`; *Range* can be `A`, `B`, `C` or `A Range`.
 - You see a summary before anything is saved, and rows already in your history (same date, range, count) are skipped, so importing the same file twice never doubles anything.
 
 <p align="center"><img src="assets/divider.svg" alt="" width="100%"></p>
@@ -108,7 +109,7 @@ Logins and data live in a free [Supabase](https://supabase.com) project that you
 ## 🚀 Get it
 
 ### 🪟 Windows app
-1. Download **`ReportTracker-Setup-v1.10.0.exe`** from the [latest release](../../releases/latest) and run it.
+1. Download **`ReportTracker-Setup-v1.11.0.exe`** from the [latest release](../../releases/latest) and run it.
 2. Follow the wizard. It installs for your user only (**no administrator rights**), adds shortcuts and registers in **Windows Settings → Apps**, so you can uninstall it like any other program.
 3. The app checks for new versions on startup and offers a one-click **Update now**.
 
@@ -139,7 +140,7 @@ Open **<https://usamabhatti7.github.io/report-tracker/>** on desktop or phone.
 
 Both produce `ReportTracker.exe` and `ReportTracker-Setup-<version>.exe`. The version comes from the `VERSION` file.
 
-**Release**: push a tag such as `v1.10.0`; GitHub Actions builds both executables and attaches them to a GitHub Release.
+**Release**: push a tag such as `v1.11.0`; GitHub Actions builds both executables and attaches them to a GitHub Release.
 
 **Auto-update**: on startup the app asks GitHub for this repo's latest release and, if it is newer, offers to download and run its installer. Forking? Change `repoOwner` / `repoName` in `update.go`.
 
@@ -156,7 +157,7 @@ Both produce `ReportTracker.exe` and `ReportTracker-Setup-<version>.exe`. The ve
 | `app.src.html` | The one source of the screen (Windows + web) |
 | `config.js` | Supabase URL + public key |
 | `supabase/setup.sql` | Database tables, roles and security rules (full, safe to re-run) |
-| `supabase/upgrade-1.7.sql`, `upgrade-1.8.sql` | Upgrades for projects created with an older version |
+| `supabase/upgrade-1.7.sql`, `upgrade-1.8.sql`, `upgrade-1.11.sql` | Upgrades for projects created with an older version |
 | `installer/` | Setup wizard + uninstaller |
 | `docs/`, `build_ui.py` | Web version and its generator |
 | `netlify.toml` | Netlify settings |
@@ -167,6 +168,7 @@ Both produce `ReportTracker.exe` and `ReportTracker-Setup-<version>.exe`. The ve
 
 ## 📝 Changelog
 
+- **v1.11.0**: Dates everywhere are **DD-MM-YYYY** (typed fields auto-format, calendar button, Excel cells too). Admins and the super admin get a full **Team dashboard** (period / user / range filters, custom dates, daily trend chart, per-person table, all-entries table with add / edit / delete) and a leaner menu: **Team, History, Account**.
 - **v1.10.0**: History tab can be **filled from Excel / CSV** (new **Import Excel** and **Template** buttons; reads our own export and ordinary Excel dates, skips duplicates).
 - **v1.9.0**: Super admin can create users (username, email, password, role) from the Team tab.
 - **v1.8.1**: Account tab layout fix.

@@ -97,6 +97,11 @@ body:not(.authed) .wrap{display:none}
 #who{display:none;align-items:center;gap:8px;font-size:13px;color:var(--mute);margin-right:4px}
 body.authed #who{display:flex}
 #whoName{font-weight:700;color:var(--ink);max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dwrap{position:relative;display:block}.dwrap input.dinp{padding-right:34px}.dwrap .dpick{position:absolute;right:4px;top:50%;transform:translateY(-50%);border:0;background:none;padding:4px 6px;font-size:16px;cursor:pointer;line-height:1;box-shadow:none}
+.dwrap .dhid{position:absolute;right:0;bottom:0;width:1px;height:1px;opacity:0;pointer-events:none;border:0;padding:0}
+.chart{display:flex;align-items:flex-end;gap:3px;height:150px;overflow-x:auto;padding-bottom:2px}.chart .col{flex:1 1 0;min-width:8px;height:100%;display:flex;flex-direction:column-reverse}.chart .col i{display:block;background:var(--c);min-height:0;transition:height .5s}.chart .col i:first-child{border-radius:0 0 3px 3px}.chart .col i:last-child{border-radius:3px 3px 0 0}
+.clab{display:flex;gap:3px;font-size:10px;color:var(--mute);overflow:hidden}.clab span{flex:1 1 0;min-width:8px;text-align:center;white-space:nowrap;overflow:visible}
+.tfil{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end}.tfil>div{min-width:130px;flex:1 1 130px}
 .ulink{color:var(--acc);font-weight:700;cursor:pointer}.ulink:hover{text-decoration:underline}
 button.danger{color:var(--bad);border-color:var(--bad)}
 .rowact{white-space:nowrap;text-align:right}.rowact button{padding:4px 10px;font-size:12px;margin-left:4px}
@@ -136,7 +141,7 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
 <div id="upd"><span class="dot"></span><div class="txt"><b id="updT"></b><div class="date" id="updS"></div></div><a id="updN" href="#" target="_blank" rel="noopener" style="display:none">What's new</a><button class="primary" id="updGo">Update now</button><button id="updLater">Later</button></div>
 <div id="banner" role="alert"></div>
 <div id="imp"><div class="txt"><b id="impT"></b><div class="date">Upload them to your account so they are saved online and available everywhere.</div></div><button class="primary" id="impGo">Upload</button><button id="impNo">Not now</button></div>
-<div class="tabs"><button class="tab on" data-v="today">Today</button><button class="tab" data-v="hist">History</button><button class="tab" data-v="team" id="teamTab" style="display:none">Team</button><button class="tab" data-v="acct">Account</button><span class="ink" id="ink"></span></div>
+<div class="tabs"><button class="tab on" data-v="today" id="todayTab">Today</button><button class="tab" data-v="team" id="teamTab" style="display:none">Team</button><button class="tab" data-v="hist">History</button><button class="tab" data-v="acct">Account</button><span class="ink" id="ink"></span></div>
 
 <div class="view on" id="v-today">
 <div class="panel">
@@ -151,7 +156,7 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
 </div>
 <div class="panel">
  <form id="f">
-  <div><label>Date</label><input type="date" id="d" required></div>
+  <div><label>Date</label><input type="text" class="dinp" id="d" required></div>
   <div><label>Users Tracked</label><input type="number" id="c" min="1" placeholder="e.g. 12" required autofocus></div>
   <div><label>Range</label><select id="r"><option value="A">A Range</option><option value="B">B Range</option><option value="C">C Range</option></select></div>
   <button class="primary" type="submit">Add</button>
@@ -198,7 +203,7 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
  <div class="stat" style="--c:var(--C)"><small>C Range</small><b id="uC">0</b></div>
 </div>
 <div class="panel" id="uadd" style="display:none"><form id="uaf" style="display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end">
- <div style="flex:1 1 140px"><label>Date</label><input type="date" id="uad" required></div>
+ <div style="flex:1 1 140px"><label>Date</label><input type="text" class="dinp" id="uad" required></div>
  <div style="flex:1 1 120px"><label>Users Tracked</label><input type="number" id="uac" min="1" max="100000" required></div>
  <div style="flex:1 1 120px"><label>Range</label><select id="uar"><option value="A">A Range</option><option value="B">B Range</option><option value="C">C Range</option></select></div>
  <button class="primary" type="submit">Add for this user</button></form></div>
@@ -206,14 +211,34 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
 <div class="msg" id="umsg"></div>
 </div>
 <div class="view" id="v-team">
-<div class="bar"><div class="filter"><h3>Team overview</h3><select id="tper"><option value="today">Today</option><option value="7">Last 7 days</option><option value="30">Last 30 days</option><option value="month">This month</option><option value="all">All time</option></select></div><div class="btns2"><button id="tref">Refresh</button><button class="primary" id="texp">Save team Excel</button></div></div>
-<div class="panel summary">
+<div class="bar"><div class="filter"><h3>Team dashboard</h3></div><div class="btns2"><button id="tref">Refresh</button><button class="primary" id="tadd">+ Add entry</button><button class="primary" id="texp">Save team Excel</button></div></div>
+<div class="panel"><div class="tfil">
+ <div><label>Period</label><select id="tper"><option value="today">Today</option><option value="7" selected>Last 7 days</option><option value="30">Last 30 days</option><option value="month">This month</option><option value="all">All time</option><option value="custom">Custom dates</option></select></div>
+ <div id="tcust" style="display:none"><label>From</label><input class="dinp" id="tfrom"></div>
+ <div id="tcust2" style="display:none"><label>To</label><input class="dinp" id="tto"></div>
+ <div><label>User</label><select id="tuser"><option value="">All users</option></select></div>
+ <div><label>Range</label><select id="trange"><option value="">All ranges</option><option value="A">A Range</option><option value="B">B Range</option><option value="C">C Range</option></select></div>
+</div></div>
+<div class="panel" id="tabox" style="display:none"><h3 style="margin:0 0 10px;font-size:15px">Add an entry for anyone</h3><form id="taf" novalidate style="display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end">
+ <div style="flex:1 1 150px"><label>User</label><select id="ta-user"></select></div>
+ <div style="flex:1 1 140px"><label>Date</label><input class="dinp" id="ta-date"></div>
+ <div style="flex:1 1 110px"><label>Users Tracked</label><input type="number" id="ta-count" min="1" max="100000"></div>
+ <div style="flex:1 1 110px"><label>Range</label><select id="ta-range"><option value="A">A Range</option><option value="B">B Range</option><option value="C">C Range</option></select></div>
+ <button class="primary" type="submit">Add</button><button type="button" id="tacancel">Cancel</button></form><div class="msg" id="tamsg" style="margin-top:8px"></div></div>
+<div class="panel summary" style="grid-template-columns:repeat(auto-fit,minmax(120px,1fr))">
  <div class="stat"><small>Team total</small><b id="tT">0</b></div>
  <div class="stat" style="--c:var(--A)"><small>A Range</small><b id="tA">0</b></div>
  <div class="stat" style="--c:var(--B)"><small>B Range</small><b id="tB">0</b></div>
  <div class="stat" style="--c:var(--C)"><small>C Range</small><b id="tC">0</b></div>
+ <div class="stat"><small>Active users</small><b id="tU">0</b></div>
+ <div class="stat"><small>Entries</small><b id="tN">0</b></div>
 </div>
+<div class="panel"><h3 style="margin:0 0 10px;font-size:15px">Daily trend <small id="tchartnote" style="font-weight:500;color:var(--mute)"></small></h3><div class="chart" id="tchart"></div><div class="clab" id="tclab"></div></div>
+<div class="bar" style="margin-top:20px"><div class="filter"><h3>By person</h3></div></div>
 <table><thead><tr><th>User</th><th class="num">A</th><th class="num">B</th><th class="num">C</th><th class="num">Total</th><th style="width:26%">Share</th></tr></thead><tbody id="trows"></tbody></table>
+<div class="bar" style="margin-top:24px"><div class="filter"><h3>All entries</h3><span class="date" id="tcount"></span></div></div>
+<table><thead><tr><th>Date</th><th>User</th><th class="num">Users Tracked</th><th>Range</th><th></th></tr></thead><tbody id="terows"></tbody></table>
+<div style="text-align:center;margin-top:10px"><button id="tmore" style="display:none">Show more</button></div>
 <div id="people" style="display:none"><div class="uhead" style="margin-top:26px"><h3>People <small style="font-weight:500;color:var(--mute)">(super admin)</small></h3><button class="primary" id="nuopen">+ Add user</button></div>
 <div class="panel" id="nubox" style="display:none"><form id="nuf" novalidate style="display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end">
  <div style="flex:1 1 140px"><label>Username</label><input id="nu-user" maxlength="24" autocomplete="off"></div>
@@ -223,7 +248,7 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
  <button class="primary" type="submit">Create user</button><button type="button" id="nucancel">Cancel</button></form>
  <div class="msg" id="numsg" style="margin-top:8px"></div></div>
 <table><thead><tr><th>Username</th><th>Role</th></tr></thead><tbody id="prows"></tbody></table>
-<div class="msg">Click a name to see what that person did. As super admin you can edit or delete their entries, rename them, send a password reset, change their role or delete the account.</div></div>
+<div class="msg">Click a name to open that person. As super admin you can also rename them, send a password reset, change their role or delete the account.</div></div>
 <div class="msg" id="tmsg"></div>
 </div>
 <footer>Report Tracker <span id="ver2"></span> &middot; &copy; 2026 UB Labs &middot; Created by Usama Bhatti<div style="margin-top:6px"><span class="upstat" id="upStat"></span> <button class="linkbtn" id="upBtn">Check for updates</button></div></footer>
@@ -278,9 +303,32 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
 <script>
 const $=id=>document.getElementById(id), safe=f=>{try{return f()}catch(e){}};
 const PLATFORM='desktop';
-const VERSION='v1.10.0';
+const VERSION='v1.11.0';
 let todayStr='',S=null,last='',seen=null,session=null,profile=null,ENTRIES=[],TEAM=null,timers=[],recoveryToken=null;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmtD=iso=>/^\d{4}-\d{2}-\d{2}$/.test(iso||'')?iso.slice(8,10)+'-'+iso.slice(5,7)+'-'+iso.slice(0,4):(iso||'');
+function parseD(t){
+  t=String(t||'').trim();let m=t.match(/^(\d{1,2})[-\/. ](\d{1,2})[-\/. ](\d{4})$/),y,mo,d;
+  if(m){d=+m[1];mo=+m[2];y=+m[3]}else if(m=t.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/)){y=+m[1];mo=+m[2];d=+m[3]}else return null;
+  const dt=new Date(Date.UTC(y,mo-1,d));if(dt.getUTCFullYear()!==y||dt.getUTCMonth()!==mo-1||dt.getUTCDate()!==d)return null;
+  return y+'-'+String(mo).padStart(2,'0')+'-'+String(d).padStart(2,'0');
+}
+function dateField(inp,picker){
+  if(inp._df)return;inp._df=1;inp.type='text';inp.inputMode='numeric';inp.placeholder='DD-MM-YYYY';inp.maxLength=10;inp.autocomplete='off';
+  inp.addEventListener('input',ev=>{
+    if(/^\d{4}-\d{2}-\d{2}$/.test(inp.value)){inp.value=fmtD(inp.value);return}
+    if(ev.inputType&&ev.inputType.startsWith('delete'))return;
+    let v=inp.value.replace(/\D/g,'').slice(0,8);if(v.length>4)v=v.slice(0,2)+'-'+v.slice(2,4)+'-'+v.slice(4);else if(v.length>2)v=v.slice(0,2)+'-'+v.slice(2);
+    if(inp.value!==v)inp.value=v;
+  });
+  if(!picker)return;
+  const w=document.createElement('span');w.className='dwrap';inp.parentNode.insertBefore(w,inp);w.appendChild(inp);
+  const h=document.createElement('input');h.type='date';h.className='dhid';h.tabIndex=-1;h.setAttribute('aria-hidden','true');
+  const b=document.createElement('button');b.type='button';b.className='dpick';b.title='Pick a date';b.setAttribute('aria-label','Pick a date');b.textContent='\uD83D\uDCC5';
+  b.onclick=()=>{h.value=parseD(inp.value)||'';try{h.showPicker()}catch(e){h.focus()}};
+  h.onchange=()=>{if(h.value){inp.value=fmtD(h.value);inp.dispatchEvent(new Event('change'))}};
+  w.appendChild(h);w.appendChild(b);
+}
 const todayStr0=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 
 /* ---- theme ---- */
@@ -412,8 +460,8 @@ $('r').onchange=rangeColor;rangeColor();
 function draw(s){
   S=s;
   $('ver').textContent=s.version;$('ver2').textContent=s.version;
-  if(!$('d').value||todayStr!==s.today){ if(!$('d').value||$('d').value===todayStr) $('d').value=s.today; todayStr=s.today; }
-  $('date').textContent=new Date(s.today+'T00:00').toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+  if(!$('d').value||todayStr!==s.today){ if(!$('d').value||parseD($('d').value)===todayStr) $('d').value=fmtD(s.today); todayStr=s.today; }
+  $('date').textContent=new Date(s.today+'T00:00').toLocaleDateString('en-GB',{weekday:'long'})+', '+fmtD(s.today);
   const sig=JSON.stringify([s.today,s.history,$('flt').value]); if(sig===last)return; last=sig;
   const c=s.counts,t=s.totals;
   num($('nA'),c.A);num($('nB'),c.B);num($('nC'),c.C);num($('tot'),c.A+c.B+c.C);
@@ -430,7 +478,7 @@ $('flt').onchange=()=>{last='';S&&draw(S)};
 $('f').onsubmit=async ev=>{
   ev.preventDefault();$('err').textContent='';
   const rg=$('r').value,n=parseInt($('c').value,10);
-  try{draw(await api('/api/add',{date:$('d').value,range:rg,count:n}));floatN(rg,n);const ab=document.querySelector('form#f button.primary');ab.classList.remove('okp');void ab.offsetWidth;ab.classList.add('okp');$('c').value='';$('c').focus()}
+  try{const dd=parseD($('d').value);if(!dd)throw new Error('Enter the date as DD-MM-YYYY');draw(await api('/api/add',{date:dd,range:rg,count:n}));floatN(rg,n);const ab=document.querySelector('form#f button.primary');ab.classList.remove('okp');void ab.offsetWidth;ab.classList.add('okp');$('c').value='';$('c').focus()}
   catch(e){$('f').classList.remove('shake');void $('f').offsetWidth;$('f').classList.add('shake');$('err').textContent=e.message}
 };
 function floatN(rg,n){
@@ -483,14 +531,14 @@ function buildXlsx(rows,withUser){
    ['_rels/.rels',H+'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>'],
    ['xl/workbook.xml',H+'<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="Sheet1" sheetId="1" r:id="rId1"/></sheets></workbook>'],
    ['xl/_rels/workbook.xml.rels',H+'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>'],
-   ['xl/styles.xml',H+'<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="14"/><name val="Calibri"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="3"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/><xf numFmtId="14" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/></cellXfs></styleSheet>'],
+   ['xl/styles.xml',H+'<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><numFmts count="1"><numFmt numFmtId="164" formatCode="dd\-mm\-yyyy"/></numFmts><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="14"/><name val="Calibri"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="3"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/><xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/></cellXfs></styleSheet>'],
    ['xl/worksheets/sheet1.xml',sh]]);
 }
 function download(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
 $('exp').onclick=()=>{try{download(buildXlsx(ENTRIES.map(e=>({date:e.date,range:e.range,count:e.count}))),'Tracking_User_Report.xlsx');$('msg').textContent='Excel file downloaded: Tracking_User_Report.xlsx'}catch(e){banner(e.message)}};
 
 /* ---- backup / import (JSON) ---- */
-$('bk').onclick=()=>{download(new Blob([JSON.stringify({app:'report-tracker',version:VERSION,exported:new Date().toISOString(),user:profile&&profile.username,entries:ENTRIES.map(e=>({date:e.date,range:e.range,count:e.count}))},null,1)],{type:'application/json'}),'report-tracker-backup-'+todayStr0()+'.json');$('msg').textContent='Backup downloaded.'};
+$('bk').onclick=()=>{download(new Blob([JSON.stringify({app:'report-tracker',version:VERSION,exported:new Date().toISOString(),user:profile&&profile.username,entries:ENTRIES.map(e=>({date:e.date,range:e.range,count:e.count}))},null,1)],{type:'application/json'}),'report-tracker-backup-'+fmtD(todayStr0())+'.json');$('msg').textContent='Backup downloaded.'};
 async function uploadEntries(list){
   for(let i=0;i<list.length;i+=500)await rest('POST','entries',{body:list.slice(i,i+500).map(e=>({entry_date:e.date,range_code:e.range,users_tracked:e.count})),prefer:'return=minimal'});
 }
@@ -627,33 +675,102 @@ $('impGo').onclick=async()=>{
   catch(e){banner(e.message)}finally{b.disabled=false;b.textContent='Upload'}
 };
 
-/* ---- team overview (admins only) ---- */
+/* ---- team dashboard (admins + super admin) ---- */
+const isAdminRole=r=>r==='admin'||r==='super';
+let TSHOW=50,TE=null;
 async function loadTeam(){
   if(!profile||!isAdminRole(profile.role))return;
   $('tmsg').textContent='Loading…';
   try{
-    const [es,ps]=await Promise.all([fetchAll('entries?select=user_id,entry_date,range_code,users_tracked&order=id.asc'),fetchAll('profiles?select=id,username,role&order=username.asc')]);
-    TEAM={es,ps};drawTeam();$('tmsg').textContent='';
+    const [es,ps]=await Promise.all([fetchAll('entries?select=id,user_id,entry_date,range_code,users_tracked&order=id.asc'),fetchAll('profiles?select=id,username,role&order=username.asc')]);
+    TEAM={es,ps};fillUserSelects();drawTeam();$('tmsg').textContent='';
   }catch(e){$('tmsg').textContent=e.message}
 }
-function inPeriod(d){
-  const per=$('tper').value,t=todayStr0();if(per==='all')return true;if(per==='today')return d===t;
-  if(per==='month')return d.slice(0,7)===t.slice(0,7);
-  const n=+per-1,c=new Date();c.setDate(c.getDate()-n);
-  const cut=c.getFullYear()+'-'+String(c.getMonth()+1).padStart(2,'0')+'-'+String(c.getDate()).padStart(2,'0');return d>=cut&&d<=t;
+function fillUserSelects(){
+  const cur=$('tuser').value,me=session.user.id;
+  $('tuser').innerHTML='<option value="">All users</option>'+TEAM.ps.map(p=>`<option value="${esc(p.id)}">${esc(p.username)}</option>`).join('');
+  if(TEAM.ps.some(p=>p.id===cur))$('tuser').value=cur;
+  const ac=$('ta-user').value;$('ta-user').innerHTML=TEAM.ps.map(p=>`<option value="${esc(p.id)}">${esc(p.username)}</option>`).join('');
+  $('ta-user').value=TEAM.ps.some(p=>p.id===ac)?ac:me;
 }
-const isAdminRole=r=>r==='admin'||r==='super';
+function periodBounds(){
+  const per=$('tper').value,t=todayStr0();
+  if(per==='all')return {from:'',to:''};if(per==='today')return {from:t,to:t};
+  if(per==='month')return {from:t.slice(0,7)+'-01',to:t};
+  if(per==='custom')return {from:parseD($('tfrom').value)||'',to:parseD($('tto').value)||''};
+  const c=new Date();c.setDate(c.getDate()-(+per-1));
+  return {from:c.getFullYear()+'-'+String(c.getMonth()+1).padStart(2,'0')+'-'+String(c.getDate()).padStart(2,'0'),to:t};
+}
+const inPeriod=d=>{const b=periodBounds();return (!b.from||d>=b.from)&&(!b.to||d<=b.to)};
+function tfilter(e){
+  if(!inPeriod(e.entry_date))return false;
+  const u=$('tuser').value,r=$('trange').value;
+  return (!u||e.user_id===u)&&(!r||e.range_code===r);
+}
+function drawChart(F){
+  const box=$('tchart'),lab=$('tclab');
+  if(!F.length){box.innerHTML='<div style="color:var(--mute);align-self:center;margin:auto">No entries for these filters.</div>';lab.innerHTML='';$('tchartnote').textContent='';return}
+  const b=periodBounds();let from=b.from||F.reduce((m,e)=>e.entry_date<m?e.entry_date:m,'9999'),to=b.to||F.reduce((m,e)=>e.entry_date>m?e.entry_date:m,'0000');
+  const toD=i=>new Date(i+'T00:00:00Z'),days=[];let cap=false;
+  for(let d=toD(from),end=toD(to);d<=end;d.setUTCDate(d.getUTCDate()+1))days.push(d.toISOString().slice(0,10));
+  let shown=days;if(days.length>45){shown=days.slice(-45);cap=true}
+  const by=new Map(shown.map(d=>[d,{A:0,B:0,C:0}]));F.forEach(e=>{const x=by.get(e.entry_date);if(x)x[e.range_code]+=e.users_tracked});
+  const mx=Math.max(1,...[...by.values()].map(x=>x.A+x.B+x.C));
+  box.innerHTML=shown.map(d=>{const x=by.get(d),T=x.A+x.B+x.C;return `<div class="col" title="${fmtD(d)}: ${T} (A ${x.A}, B ${x.B}, C ${x.C})">${['A','B','C'].map(k=>`<i style="--c:var(--${k});height:${x[k]*100/mx}%"></i>`).join('')}</div>`}).join('');
+  const step=Math.ceil(shown.length/12);
+  lab.innerHTML=shown.map((d,i)=>`<span>${i%step===0?d.slice(8)+'-'+d.slice(5,7):''}</span>`).join('');
+  $('tchartnote').textContent=cap?'(last 45 days of the selection)':'';
+}
 function drawTeam(){
   if(!TEAM)return;
-  const agg=new Map(TEAM.ps.map(p=>[p.id,{id:p.id,name:p.username,A:0,B:0,C:0}])),tot={A:0,B:0,C:0};
-  TEAM.es.forEach(e=>{if(!inPeriod(e.entry_date))return;const u=agg.get(e.user_id)||agg.set(e.user_id,{name:'(unknown)',A:0,B:0,C:0}).get(e.user_id);u[e.range_code]+=e.users_tracked;tot[e.range_code]+=e.users_tracked});
+  const F=TEAM.es.filter(tfilter),uf=$('tuser').value;
+  const agg=new Map(TEAM.ps.filter(p=>!uf||p.id===uf).map(p=>[p.id,{id:p.id,name:p.username,A:0,B:0,C:0}])),tot={A:0,B:0,C:0};
+  F.forEach(e=>{const u=agg.get(e.user_id)||agg.set(e.user_id,{id:e.user_id,name:'(unknown)',A:0,B:0,C:0}).get(e.user_id);u[e.range_code]+=e.users_tracked;tot[e.range_code]+=e.users_tracked});
   num($('tA'),tot.A);num($('tB'),tot.B);num($('tC'),tot.C);num($('tT'),tot.A+tot.B+tot.C);
+  num($('tU'),new Set(F.map(e=>e.user_id)).size);num($('tN'),F.length);
+  drawChart(F);
   const users=[...agg.values()].map(u=>({...u,T:u.A+u.B+u.C})).sort((a,b)=>b.T-a.T||a.name.localeCompare(b.name));
   const mx=Math.max(1,...users.map(u=>u.T));
-  $('trows').innerHTML=users.map((u,i)=>`<tr style="--i:${Math.min(i,14)}"><td><a class="ulink" data-uid="${esc(u.id||'')}">${esc(u.name)}</a></td><td class="num">${u.A}</td><td class="num">${u.B}</td><td class="num">${u.C}</td><td class="num"><b>${u.T}</b></td><td><div class="sbar" style="width:${u.T*100/mx}%;min-width:${u.T?6:0}px"><i style="--c:var(--A);width:${u.T?u.A*100/u.T:0}%"></i><i style="--c:var(--B);width:${u.T?u.B*100/u.T:0}%"></i><i style="--c:var(--C);width:${u.T?u.C*100/u.T:0}%"></i></div></td></tr>`).join('')||'<tr><td colspan=6>No users yet.</td></tr>';
+  $('trows').innerHTML=users.map((u,i)=>`<tr style="--i:${Math.min(i,14)}"><td><a class="ulink" data-uid="${esc(u.id||'')}">${esc(u.name)}</a></td><td class="num">${u.A}</td><td class="num">${u.B}</td><td class="num">${u.C}</td><td class="num"><b>${u.T}</b></td><td><div class="sbar" style="width:${u.T*100/mx}%;min-width:${u.T?6:0}px"><i style="--c:var(--A);width:${u.T?u.A*100/u.T:0}%"></i><i style="--c:var(--B);width:${u.T?u.B*100/u.T:0}%"></i><i style="--c:var(--C);width:${u.T?u.C*100/u.T:0}%"></i></div></td></tr>`).join('')||'<tr><td colspan="6" style="color:var(--mute)">No users.</td></tr>';
   stag($('trows'));
-  drawPeople();
+  drawEntries(F);drawPeople();
 }
+function drawEntries(F){
+  F=F||TEAM.es.filter(tfilter);const names=new Map(TEAM.ps.map(p=>[p.id,p.username]));
+  const rows=F.slice().sort((a,b)=>a.entry_date<b.entry_date?1:a.entry_date>b.entry_date?-1:b.id-a.id);
+  $('tcount').textContent=rows.length?'('+Math.min(TSHOW,rows.length)+' of '+rows.length+')':'';
+  $('terows').innerHTML=rows.slice(0,TSHOW).map(r=>{
+    if(TE===r.id)return `<tr><td><input class="dinp" id="te-d" value="${fmtD(r.entry_date)}"></td><td>${esc(names.get(r.user_id)||'')}</td><td><input type="number" id="te-c" min="1" max="100000" value="${r.users_tracked}"></td><td><select id="te-r">${['A','B','C'].map(x=>`<option value="${x}"${x===r.range_code?' selected':''}>${x} Range</option>`).join('')}</select></td><td class="rowact"><button class="primary" data-act="save" data-id="${r.id}">Save</button><button data-act="cancel">Cancel</button></td></tr>`;
+    return `<tr><td>${fmtD(r.entry_date)}</td><td><a class="ulink" data-uid="${esc(r.user_id)}">${esc(names.get(r.user_id)||'(unknown)')}</a></td><td class="num">${r.users_tracked}</td><td><span class="badge" style="--c:var(--${r.range_code})">${r.range_code} Range</span></td><td class="rowact"><button data-act="edit" data-id="${r.id}">Edit</button><button class="danger" data-act="del" data-id="${r.id}">Delete</button></td></tr>`}).join('')||'<tr><td colspan="5" style="color:var(--mute)">No entries for these filters.</td></tr>';
+  $('tmore').style.display=rows.length>TSHOW?'':'none';
+  const ed=$('te-d');if(ed)dateField(ed,false);
+}
+$('tmore').onclick=()=>{TSHOW+=50;drawEntries()};
+$('terows').onclick=async ev=>{
+  const a=ev.target.closest('.ulink');if(a&&a.dataset.uid){openUser(a.dataset.uid);return}
+  const b=ev.target.closest('button');if(!b)return;const id=+b.dataset.id;$('tmsg').textContent='';
+  try{
+    if(b.dataset.act==='edit'){TE=id;drawEntries()}
+    else if(b.dataset.act==='cancel'){TE=null;drawEntries()}
+    else if(b.dataset.act==='save'){
+      const e={entry_date:parseD($('te-d').value),range_code:$('te-r').value,users_tracked:+$('te-c').value};
+      if(!e.entry_date||!Number.isInteger(e.users_tracked)||e.users_tracked<1||e.users_tracked>100000)throw new Error('Enter the date as DD-MM-YYYY and a count between 1 and 100000.');
+      await rest('PATCH','entries?id=eq.'+id,{body:e,prefer:'return=minimal'});TE=null;await loadTeam();$('tmsg').textContent='Entry updated.'}
+    else if(b.dataset.act==='del'){
+      if(!confirm('Delete this entry?'))return;
+      await rest('DELETE','entries?id=eq.'+id,{prefer:'return=minimal'});await loadTeam();$('tmsg').textContent='Entry deleted.'}
+  }catch(e){$('tmsg').textContent=e.message}
+};
+$('tadd').onclick=()=>{const o=$('tabox').style.display==='none';$('tabox').style.display=o?'':'none';$('tamsg').textContent='';if(o){$('ta-date').value=fmtD(todayStr0());$('ta-count').focus()}};
+$('tacancel').onclick=()=>{$('tabox').style.display='none'};
+$('taf').onsubmit=async ev=>{ev.preventDefault();const m=$('tamsg');m.style.color='';m.textContent='';
+  try{
+    const e={user_id:$('ta-user').value,entry_date:parseD($('ta-date').value),range_code:$('ta-range').value,users_tracked:+$('ta-count').value};
+    if(!e.user_id)throw new Error('Pick a user.');
+    if(!e.entry_date||!Number.isInteger(e.users_tracked)||e.users_tracked<1||e.users_tracked>100000)throw new Error('Enter the date as DD-MM-YYYY and a count between 1 and 100000.');
+    await rest('POST','entries',{body:e,prefer:'return=minimal'});$('ta-count').value='';m.style.color='var(--ok,#059669)';m.textContent='Entry added.';await loadTeam()
+  }catch(er){m.textContent=er.message}
+};
 function drawPeople(){
   const sup=profile&&profile.role==='super';$('people').style.display=sup?'':'none';if(!sup||!TEAM)return;
   $('prows').innerHTML=TEAM.ps.map(p=>{
@@ -666,10 +783,13 @@ function drawPeople(){
     catch(e){$('tmsg').textContent=e.message;loadTeam()}finally{el.disabled=false}
   });
 }
-$('tper').onchange=drawTeam;$('tref').onclick=loadTeam;
+['tper','tuser','trange'].forEach(i=>$(i).onchange=()=>{TSHOW=50;$('tcust').style.display=$('tcust2').style.display=$('tper').value==='custom'?'':'none';drawTeam()});
+['tfrom','tto','d','uad','ta-date'].forEach(i=>dateField($(i),true));
+['tfrom','tto'].forEach(i=>{$(i).addEventListener('change',()=>{TSHOW=50;drawTeam()});$(i).addEventListener('input',()=>{if(!$(i).value||parseD($(i).value)){TSHOW=50;drawTeam()}})});
+$('tref').onclick=loadTeam;
 $('texp').onclick=()=>{
   if(!TEAM)return;const names=new Map(TEAM.ps.map(p=>[p.id,p.username]));
-  try{download(buildXlsx(TEAM.es.filter(e=>inPeriod(e.entry_date)).map(e=>({date:e.entry_date,range:e.range_code,count:e.users_tracked,user:names.get(e.user_id)||''})),true),'Team_Report_'+todayStr0()+'.xlsx');$('tmsg').textContent='Team Excel file downloaded.'}
+  try{download(buildXlsx(TEAM.es.filter(tfilter).map(e=>({date:e.entry_date,range:e.range_code,count:e.users_tracked,user:names.get(e.user_id)||''})),true),'Team_Report_'+fmtD(todayStr0())+'.xlsx');$('tmsg').textContent='Team Excel file downloaded (current filters applied).'}
   catch(e){banner(e.message)}
 };
 
@@ -753,8 +873,8 @@ function openUser(uid){
   UD={uid,name:p.username,role:p.role,rows:[],edit:null};
   const manage=isSuper()&&uid!==session.user.id&&p.role!=='super';
   $('uname').textContent=p.username;$('urole').textContent=roleLabel(p.role);
-  $('uact').style.display=manage?'':'none';$('uadd').style.display=isSuper()?'':'none';$('urnbox').style.display='none';
-  $('urolesel').value=p.role==='admin'?'admin':'user';$('uad').value=todayStr0();$('uac').value='';umsg('');
+  $('uact').style.display=manage?'':'none';$('uadd').style.display=isAdminRole(profile.role)?'':'none';$('urnbox').style.display='none';
+  $('urolesel').value=p.role==='admin'?'admin':'user';$('uad').value=fmtD(todayStr0());$('uac').value='';umsg('');
   showOnly('v-udet');loadUser();
 }
 async function loadUser(){
@@ -764,21 +884,22 @@ async function loadUser(){
 function drawUser(){
   const t={A:0,B:0,C:0};UD.rows.forEach(r=>t[r.range_code]+=r.users_tracked);
   num($('uA'),t.A);num($('uB'),t.B);num($('uC'),t.C);num($('uT'),t.A+t.B+t.C);
-  const sup=isSuper();
+  const sup=isAdminRole(profile.role);
   $('urows').innerHTML=UD.rows.length?UD.rows.map((r,i)=>{
-    if(UD.edit===r.id)return `<tr><td><input type="date" id="ed-d" value="${esc(r.entry_date)}"></td><td><input type="number" id="ed-c" min="1" max="100000" value="${r.users_tracked}"></td><td><select id="ed-r">${['A','B','C'].map(x=>`<option value="${x}"${x===r.range_code?' selected':''}>${x} Range</option>`).join('')}</select></td><td class="rowact"><button class="primary" data-act="save" data-id="${r.id}">Save</button><button data-act="cancel">Cancel</button></td></tr>`;
-    return `<tr style="--i:${Math.min(i,14)}"><td>${esc(r.entry_date)}</td><td class="num">${r.users_tracked}</td><td><span class="badge" style="--c:var(--${r.range_code})">${r.range_code} Range</span></td><td class="rowact">${sup?`<button data-act="edit" data-id="${r.id}">Edit</button><button class="danger" data-act="del" data-id="${r.id}">Delete</button>`:''}</td></tr>`}).join('')
+    if(UD.edit===r.id)return `<tr><td><input class="dinp" id="ed-d" value="${fmtD(r.entry_date)}"></td><td><input type="number" id="ed-c" min="1" max="100000" value="${r.users_tracked}"></td><td><select id="ed-r">${['A','B','C'].map(x=>`<option value="${x}"${x===r.range_code?' selected':''}>${x} Range</option>`).join('')}</select></td><td class="rowact"><button class="primary" data-act="save" data-id="${r.id}">Save</button><button data-act="cancel">Cancel</button></td></tr>`;
+    return `<tr style="--i:${Math.min(i,14)}"><td>${fmtD(r.entry_date)}</td><td class="num">${r.users_tracked}</td><td><span class="badge" style="--c:var(--${r.range_code})">${r.range_code} Range</span></td><td class="rowact">${sup?`<button data-act="edit" data-id="${r.id}">Edit</button><button class="danger" data-act="del" data-id="${r.id}">Delete</button>`:''}</td></tr>`}).join('')
     :'<tr><td colspan="4" style="color:var(--mute)">No entries yet.</td></tr>';
+  const ed=$('ed-d');if(ed)dateField(ed,false);
 }
 const afterChange=()=>{loadUser();loadTeam().catch(()=>{})};
 $('urows').onclick=async ev=>{
-  const b=ev.target.closest('button');if(!b||!isSuper())return;const id=+b.dataset.id;umsg('');
+  const b=ev.target.closest('button');if(!b||!isAdminRole(profile.role))return;const id=+b.dataset.id;umsg('');
   try{
     if(b.dataset.act==='edit'){UD.edit=id;drawUser()}
     else if(b.dataset.act==='cancel'){UD.edit=null;drawUser()}
     else if(b.dataset.act==='save'){
-      const e={entry_date:$('ed-d').value,range_code:$('ed-r').value,users_tracked:+$('ed-c').value};
-      if(!/^\d{4}-\d{2}-\d{2}$/.test(e.entry_date)||!Number.isInteger(e.users_tracked)||e.users_tracked<1||e.users_tracked>100000)throw new Error('Enter a valid date and a count between 1 and 100000.');
+      const e={entry_date:parseD($('ed-d').value),range_code:$('ed-r').value,users_tracked:+$('ed-c').value};
+      if(!e.entry_date||!Number.isInteger(e.users_tracked)||e.users_tracked<1||e.users_tracked>100000)throw new Error('Enter the date as DD-MM-YYYY and a count between 1 and 100000.');
       await rest('PATCH','entries?id=eq.'+id,{body:e,prefer:'return=minimal'});UD.edit=null;umsg('Entry updated.',true);afterChange()}
     else if(b.dataset.act==='del'){
       if(!confirm('Delete this entry?'))return;
@@ -787,8 +908,8 @@ $('urows').onclick=async ev=>{
 };
 $('uaf').onsubmit=async ev=>{ev.preventDefault();umsg('');
   try{
-    const e={user_id:UD.uid,entry_date:$('uad').value,range_code:$('uar').value,users_tracked:+$('uac').value};
-    if(!/^\d{4}-\d{2}-\d{2}$/.test(e.entry_date)||!Number.isInteger(e.users_tracked)||e.users_tracked<1||e.users_tracked>100000)throw new Error('Enter a valid date and a count between 1 and 100000.');
+    const e={user_id:UD.uid,entry_date:parseD($('uad').value),range_code:$('uar').value,users_tracked:+$('uac').value};
+    if(!e.entry_date||!Number.isInteger(e.users_tracked)||e.users_tracked<1||e.users_tracked>100000)throw new Error('Enter the date as DD-MM-YYYY and a count between 1 and 100000.');
     await rest('POST','entries',{body:e,prefer:'return=minimal'});$('uac').value='';umsg('Entry added.',true);afterChange()
   }catch(e){umsg(e.message)}
 };
@@ -848,9 +969,10 @@ async function afterLogin(){
   ENTRIES=(await fetchAll(ownEntriesPath())).map(fromRow);
   const admin=isAdminRole(profile.role);
   $('whoName').textContent=profile.username;$('whoRole').textContent=profile.role==='super'?'super admin':'admin';$('whoRole').style.display=admin?'':'none';
-  $('teamTab').style.display=admin?'':'none';drawAccount();
+  $('teamTab').style.display=admin?'':'none';$('todayTab').style.display=admin?'none':'';drawAccount();
   $('auth').classList.remove('on');document.body.classList.add('authed');
-  banner('');last='';seen=null;draw(stateNow());ink();
+  banner('');last='';seen=null;draw(stateNow());
+  (admin?$('teamTab'):$('todayTab')).click();ink();
   timers.forEach(clearInterval);timers=[setInterval(poll,3000),setInterval(refresh,60000)];
   checkLegacy().catch(()=>{});
 }
@@ -860,7 +982,7 @@ async function signOut(expired){
   saveSession(null);profile=null;ENTRIES=[];TEAM=null;UD=null;['pw-cur','pw-new','pw-new2'].forEach(i=>$(i).value='');$('pwmsg').textContent='';seen=null;last='';legacyList=[];
   timers.forEach(clearInterval);timers=[];
   document.querySelector('.tab[data-v=today]').click();
-  $('teamTab').style.display='none';$('imp').classList.remove('on');banner('');$('todayRows').innerHTML='';$('hist').innerHTML='';$('trows').innerHTML='';
+  $('teamTab').style.display='none';$('todayTab').style.display='';$('terows').innerHTML='';$('tchart').innerHTML='';$('imp').classList.remove('on');banner('');$('todayRows').innerHTML='';$('hist').innerHTML='';$('trows').innerHTML='';
   ['li-pass','su-pass','su-pass2','rs-pass','rs-pass2'].forEach(i=>$(i).value='');
   showAuth('login',expired===true?'Your session expired. Please log in again.':'');
 }

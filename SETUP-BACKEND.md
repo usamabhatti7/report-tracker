@@ -34,11 +34,11 @@ Do this once. About 10 minutes.
 
 Roles: **User** (own entries) → **Admin** (also sees the Team tab) → **Super admin** (also changes roles). Only one super admin is set by SQL; nobody can change it from the app.
 
-Click any name in the Team tab (or People list) to open that person: the super admin can add, edit and delete their entries, rename them, send them a password reset email, change their role, or delete the account. Admins can only look.
+The **Team** tab is the dashboard for admins and the super admin: filters, totals, a daily chart, and every entry of everyone, which admins can add, edit and delete. Only the **super admin** can also create users, rename them, send a password reset email, change roles or delete accounts. Click a name to open one person.
 
 **Creating users:** in the Team tab click **+ Add user**, fill in username, email, a starting password and the role. It works best with **Confirm email** turned off in Supabase. Tell the person their password; they can change it in the Account tab.
 
-**Upgrading an existing project:** run `supabase/upgrade-1.7.sql` (if you haven't) and then `supabase/upgrade-1.8.sql` in the SQL Editor.
+**Upgrading an existing project:** run, in order, `supabase/upgrade-1.7.sql`, `supabase/upgrade-1.8.sql` and `supabase/upgrade-1.11.sql` in the SQL Editor (skip the ones you already ran).
 
 ## Notes
 - Log in with **email or username** plus password; the username chosen at sign-up is what admins see. (Passwords: at least 8 characters.)

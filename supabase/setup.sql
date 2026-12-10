@@ -109,17 +109,21 @@ revoke execute on function public.is_super() from public, anon;
 -- ---------- v1.8: super admin powers ----------
 grant update on public.entries to authenticated;
 
+-- (v1.11: admins and the super admin can add / edit / delete anyone's entries)
 drop policy if exists "entries: super add any" on public.entries;
-create policy "entries: super add any" on public.entries
-  for insert to authenticated with check (public.is_super());
-
 drop policy if exists "entries: super edit any" on public.entries;
-create policy "entries: super edit any" on public.entries
-  for update to authenticated using (public.is_super()) with check (public.is_super());
-
 drop policy if exists "entries: super delete any" on public.entries;
-create policy "entries: super delete any" on public.entries
-  for delete to authenticated using (public.is_super());
+drop policy if exists "entries: admin add any" on public.entries;
+create policy "entries: admin add any" on public.entries
+  for insert to authenticated with check (public.is_admin());
+
+drop policy if exists "entries: admin edit any" on public.entries;
+create policy "entries: admin edit any" on public.entries
+  for update to authenticated using (public.is_admin()) with check (public.is_admin());
+
+drop policy if exists "entries: admin delete any" on public.entries;
+create policy "entries: admin delete any" on public.entries
+  for delete to authenticated using (public.is_admin());
 
 create or replace function public.set_username(p_user uuid, p_name text)
 returns void language plpgsql security definer set search_path = public as $$
